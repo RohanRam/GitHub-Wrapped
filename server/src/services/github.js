@@ -47,12 +47,12 @@ async function searchCount(octokit, query) {
 export async function generateYearAnalytics(token, username, year) {
   const { from, to } = dateRange(year);
   const octokit = new Octokit({ auth: token, userAgent: 'github-wrapped/1.0' });
-  const { data: contributionResponse } = await octokit.graphql(CONTRIBUTIONS_QUERY, {
+  const contributionResponse = await octokit.graphql(CONTRIBUTIONS_QUERY, {
     username,
     from: from.toISOString(),
     to: to.toISOString()
   });
-  const collection = contributionResponse.user?.contributionsCollection;
+  const collection = contributionResponse?.user?.contributionsCollection;
   if (!collection) throw new Error('GitHub did not return contribution data for this account.');
   const calendar = collection.contributionCalendar;
   const daily = buildDaily(calendar, from, to);
