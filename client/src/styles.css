@@ -188,20 +188,31 @@ img {
 }
 
 .topbar {
-  position: sticky;
-  top: 0;
+  position: fixed;
+  top: 16px;
+  left: 0;
+  right: 0;
   z-index: 30;
-  height: var(--header-h);
-  border-bottom: 1px solid var(--line);
-  background: rgba(17, 17, 19, 0.96);
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
 }
 
-.topbar-inner {
-  height: 100%;
+.topbar-pill {
+  pointer-events: auto;
+  width: min(760px, 100%);
+  height: 54px;
+  padding: 6px 6px 6px 20px;
+  border-radius: 9999px;
+  background: #f5f5f3;
+  color: #111113;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.34);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 20px;
 }
 
 .brand {
@@ -209,8 +220,9 @@ img {
   align-items: center;
   gap: 10px;
   font-size: 15px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #111113;
   white-space: nowrap;
 }
 
@@ -221,15 +233,14 @@ img {
   grid-template-columns: repeat(3, 1fr);
   gap: 2px;
   padding: 4px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
+  border-radius: 6px;
+  background: #111113;
 }
 
 .brand-mark i {
   display: block;
   border-radius: 1px;
-  background: var(--heat-0);
+  background: #2f2f35;
 }
 
 .brand-mark i.m1 { background: var(--heat-2); }
@@ -237,65 +248,98 @@ img {
 .brand-mark i.m3 { background: var(--heat-4); }
 
 .brand-muted {
-  color: var(--text-secondary);
+  color: #52525b;
   font-weight: 400;
-}
-
-.brand-index {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-muted);
-  padding-left: 10px;
-  border-left: 1px solid var(--line);
 }
 
 .topbar-nav {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 28px;
 }
 
 .topbar-nav a {
   font-size: 14px;
-  color: var(--text-secondary);
+  font-weight: 500;
+  color: #3f3f46;
   transition: color var(--dur-fast) var(--ease);
 }
 
 .topbar-nav a:hover {
-  color: var(--text);
+  color: #111113;
 }
 
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+}
+
+.pill-cta {
+  height: 42px;
+  padding: 0 22px;
+  border-radius: 9999px;
+  background: #111113;
+  color: #f5f5f3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+
+.pill-cta:hover {
+  background: #232327;
+}
+
+.pill-cta:active {
+  transform: scale(0.97);
 }
 
 .user-chip {
-  height: 36px;
+  height: 42px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 12px 4px 6px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--surface);
+  padding: 4px 16px 4px 6px;
+  border-radius: 9999px;
+  background: #111113;
   font-size: 13px;
   font-weight: 500;
-  color: var(--text);
-  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  color: #f5f5f3;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease);
 }
 
 .user-chip:hover {
-  background: var(--surface-raised);
-  border-color: var(--line-strong);
+  background: #232327;
 }
 
 .user-chip img {
-  width: 24px;
-  height: 24px;
-  border-radius: 4px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
   object-fit: cover;
+}
+
+.pill-icon-btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid rgba(17, 17, 19, 0.14);
+  border-radius: 9999px;
+  background: transparent;
+  color: #3f3f46;
+  display: grid;
+  place-items: center;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.pill-icon-btn:hover {
+  background: rgba(17, 17, 19, 0.08);
+  color: #111113;
 }
 
 .footer {
@@ -546,7 +590,7 @@ img {
 .hero-inner {
   position: relative;
   z-index: 1;
-  padding-top: 96px;
+  padding-top: 136px;
   padding-bottom: 0;
   display: flex;
   flex-direction: column;
@@ -1106,7 +1150,7 @@ img {
    ========================================================================== */
 
 .dashboard {
-  padding: 40px 0 80px;
+  padding: 108px 0 80px;
 }
 
 .dash-header {
@@ -1894,7 +1938,7 @@ img {
 
 .public-page {
   max-width: 960px;
-  padding: 56px 0 88px;
+  padding: 112px 0 88px;
 }
 
 .public-header {
@@ -2094,8 +2138,13 @@ img {
     display: none;
   }
 
+  .topbar-pill {
+    padding: 6px 6px 6px 14px;
+    gap: 10px;
+  }
+
   .hero-inner {
-    padding-top: 56px;
+    padding-top: 104px;
   }
 
   .hero h1 {

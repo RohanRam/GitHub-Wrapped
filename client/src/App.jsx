@@ -38,11 +38,19 @@ function Header({ user, onLogout }) {
   const location = useLocation();
   const navigate = useNavigate();
 
+  const handleHome = (e) => {
+    if (location.pathname === '/') {
+      e.preventDefault();
+      window.history.replaceState(null, '', '/');
+      scrollTo(0, { offset: 0, duration: 0.85 });
+    }
+  };
+
   const handleSectionLink = (e, hash) => {
     e.preventDefault();
     if (location.pathname === '/') {
       window.history.replaceState(null, '', hash);
-      scrollTo(hash);
+      scrollTo(hash, { offset: -88 });
     } else {
       navigate(`/${hash}`);
     }
@@ -50,16 +58,18 @@ function Header({ user, onLogout }) {
 
   return (
     <header className="topbar">
-      <div className="wrap topbar-inner">
-        <Link to="/" className="brand" onClick={() => location.pathname === '/' && scrollTo(0, { offset: 0, duration: 0.85 })}>
+      <div className="topbar-pill">
+        <Link to="/" className="brand" onClick={handleHome}>
           <BrandMark />
           <span>
             github<span className="brand-muted">wrapped</span>
           </span>
-          <span className="brand-index">{CURRENT_YEAR}</span>
         </Link>
 
         <nav className="topbar-nav" aria-label="Primary">
+          <Link to="/" onClick={handleHome}>
+            Home
+          </Link>
           <a href="/#how-it-works" onClick={(e) => handleSectionLink(e, '#how-it-works')}>
             Process
           </a>
@@ -77,18 +87,17 @@ function Header({ user, onLogout }) {
               </Link>
               <button
                 type="button"
-                className="icon-btn"
+                className="pill-icon-btn"
                 title="Sign out"
                 aria-label="Sign out"
                 onClick={onLogout}
               >
-                <LogOut size={16} strokeWidth={1.5} />
+                <LogOut size={15} strokeWidth={1.5} />
               </button>
             </>
           ) : (
-            <a className="btn btn-secondary btn-sm" href={githubLoginUrl}>
-              <Github size={15} strokeWidth={1.5} />
-              Connect GitHub
+            <a className="pill-cta" href={githubLoginUrl}>
+              Login
             </a>
           )}
         </div>

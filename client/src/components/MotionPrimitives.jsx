@@ -35,7 +35,7 @@ export function SmoothScroll({ disabled = false, children }) {
       wheelMultiplier: 0.9,
       touchMultiplier: 1.1,
       gestureOrientation: 'vertical',
-      anchors: { offset: -64 },
+      anchors: { offset: -88 },
       autoResize: true,
       autoRaf: false,
       respectReducedMotion: true,
@@ -76,7 +76,7 @@ export function SmoothScroll({ disabled = false, children }) {
 
   const scrollTo = useCallback(
     (target, options = {}) => {
-      const offset = options.offset ?? -64;
+      const offset = options.offset ?? -88;
       const lenis = lenisRef.current;
 
       if (lenis && !prefersReduced) {
