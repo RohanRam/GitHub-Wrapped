@@ -50,8 +50,11 @@ const SAMPLE_MAX = Math.max(...SAMPLE_MONTHS.map((m) => m.count));
 
 export default function Landing({ user }) {
   const rootRef = useRef(null);
+  const heroRef = useRef(null);
   const heroImgRef = useRef(null);
   const ribbonRef = useRef(null);
+  const sheetRef = useRef(null);
+  const glareRef = useRef(null);
   const prefersReduced = useReducedMotion();
 
   useEffect(() => {
@@ -160,10 +163,66 @@ export default function Landing({ user }) {
     return () => ctx.revert();
   }, [prefersReduced]);
 
+  // 3D cursor-tracking parallax for the Almanac preview card (zero React re-renders)
+  useEffect(() => {
+    if (prefersReduced || !heroRef.current || !sheetRef.current) return undefined;
+    if (!window.matchMedia('(pointer: fine)').matches) return undefined;
+
+    const heroEl = heroRef.current;
+    const sheetEl = sheetRef.current;
+    const glareEl = glareRef.current;
+
+    const rxTo = gsap.quickTo(sheetEl, 'rotationX', { duration: 0.45, ease: 'power3.out' });
+    const ryTo = gsap.quickTo(sheetEl, 'rotationY', { duration: 0.45, ease: 'power3.out' });
+    const xTo = gsap.quickTo(sheetEl, 'x', { duration: 0.45, ease: 'power3.out' });
+    const yTo = gsap.quickTo(sheetEl, 'y', { duration: 0.45, ease: 'power3.out' });
+    const gxTo = glareEl ? gsap.quickTo(glareEl, 'xPercent', { duration: 0.4, ease: 'power3.out' }) : null;
+    const gyTo = glareEl ? gsap.quickTo(glareEl, 'yPercent', { duration: 0.4, ease: 'power3.out' }) : null;
+    const goTo = glareEl ? gsap.quickTo(glareEl, 'opacity', { duration: 0.35, ease: 'power2.out' }) : null;
+
+    const onMove = (e) => {
+      const rect = sheetEl.getBoundingClientRect();
+      // Normalize pointer relative to card center, clamped cleanly so motion stays restrained
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const nx = Math.max(-1, Math.min(1, (e.clientX - cx) / (rect.width * 0.65)));
+      const ny = Math.max(-1, Math.min(1, (e.clientY - cy) / (rect.height * 0.9)));
+
+      // Card tilts to face the cursor
+      ryTo(nx * 5.5);
+      rxTo(-ny * 4.5);
+      xTo(nx * 8);
+      yTo(ny * 6);
+
+      // Move monochrome surface sheen with pointer (GPU transform only)
+      if (gxTo && gyTo && goTo) {
+        gxTo(nx * 36);
+        gyTo(ny * 36);
+        goTo(1);
+      }
+    };
+
+    const onLeave = () => {
+      rxTo(0);
+      ryTo(0);
+      xTo(0);
+      yTo(0);
+      if (goTo) goTo(0);
+    };
+
+    heroEl.addEventListener('pointermove', onMove, { passive: true });
+    heroEl.addEventListener('pointerleave', onLeave, { passive: true });
+
+    return () => {
+      heroEl.removeEventListener('pointermove', onMove);
+      heroEl.removeEventListener('pointerleave', onLeave);
+    };
+  }, [prefersReduced]);
+
   return (
     <main ref={rootRef}>
       {/* Hero — Scene + Rising Almanac Sheet */}
-      <section className="hero">
+      <section className="hero" ref={heroRef}>
         <div className="hero-media" aria-hidden="true">
           <img ref={heroImgRef} src={heroScene} alt="" decoding="async" fetchPriority="high" />
         </div>
@@ -216,10 +275,12 @@ export default function Landing({ user }) {
             </div>
           </motion.div>
 
-          {/* Product moment rising from bottom edge */}
+          {/* Product moment with cursor-tracking 3D tilt */}
           <div className="hero-sheet-wrap" data-reveal>
-            <div className="almanac-sheet">
-              <div className="almanac-topbar">
+            <div className="almanac-tilt-stage">
+              <div className="almanac-sheet" ref={sheetRef}>
+                <div className="almanac-glare" ref={glareRef} aria-hidden="true" />
+                <div className="almanac-topbar">
                 <div className="almanac-topbar-left">
                   <span className="period-tag">
                     <span className="dot" />
@@ -303,6 +364,7 @@ export default function Landing({ user }) {
                     <span>Peak month: Sep</span>
                   </div>
                 </div>
+              </div>
               </div>
             </div>
           </div>

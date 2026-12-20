@@ -610,15 +610,43 @@ img {
 /* Rising Almanac Preview Sheet */
 .hero-sheet-wrap {
   margin-top: 72px;
+  padding-bottom: 48px;
+}
+
+.almanac-tilt-stage {
+  perspective: 1400px;
 }
 
 .almanac-sheet {
+  position: relative;
   border: 1px solid var(--line-strong);
-  border-bottom: 0;
-  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  border-radius: var(--r-xl);
   background: var(--surface);
   overflow: hidden;
-  box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.36);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.almanac-glare {
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 3;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.055) 0%,
+    rgba(255, 255, 255, 0.015) 28%,
+    transparent 55%
+  );
+  will-change: transform, opacity;
+}
+
+.almanac-topbar,
+.almanac-body {
+  position: relative;
+  z-index: 1;
 }
 
 .almanac-topbar {
