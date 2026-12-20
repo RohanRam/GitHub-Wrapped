@@ -147,6 +147,18 @@ function NotFound() {
   );
 }
 
+function RouteScrollReset() {
+  const { pathname, hash } = useLocation();
+  const { scrollTo } = useSmoothScroll();
+
+  useEffect(() => {
+    if (hash) return;
+    scrollTo(0, { offset: 0, duration: 0.01 });
+  }, [pathname, hash, scrollTo]);
+
+  return null;
+}
+
 export default function App() {
   const auth = useAuth();
   const navigate = useNavigate();
@@ -177,6 +189,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <SmoothScroll disabled={isStory}>
+        <RouteScrollReset />
         <div className="app-shell">
           {!isStory && <ScrollProgressRail />}
           {!isStory && <Header user={auth.user} onLogout={logout} />}

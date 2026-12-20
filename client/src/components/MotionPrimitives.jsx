@@ -29,9 +29,16 @@ export function SmoothScroll({ disabled = false, children }) {
     }
 
     const lenis = new Lenis({
-      lerp: 0.14,
+      lerp: 0.085,
       smoothWheel: true,
-      wheelMultiplier: 1,
+      smoothKeyboard: true,
+      wheelMultiplier: 0.9,
+      touchMultiplier: 1.1,
+      gestureOrientation: 'vertical',
+      anchors: { offset: -64 },
+      autoResize: true,
+      autoRaf: false,
+      respectReducedMotion: true,
     });
     lenisRef.current = lenis;
 
@@ -43,7 +50,24 @@ export function SmoothScroll({ disabled = false, children }) {
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
 
+    // Keep scrollable height in sync after async Dashboard / PublicRecap renders
+    let lastHeight = document.documentElement.scrollHeight;
+    let resizeRaf = 0;
+    const ro = new ResizeObserver(() => {
+      const nextHeight = document.documentElement.scrollHeight;
+      if (nextHeight === lastHeight) return;
+      lastHeight = nextHeight;
+      cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        lenis.resize();
+        ScrollTrigger.refresh();
+      });
+    });
+    ro.observe(document.body);
+
     return () => {
+      cancelAnimationFrame(resizeRaf);
+      ro.disconnect();
       gsap.ticker.remove(raf);
       lenis.destroy();
       lenisRef.current = null;
