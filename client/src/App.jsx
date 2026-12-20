@@ -136,6 +136,13 @@ function Footer() {
           <span className="mono" style={{ fontSize: 12 }}>
             {CURRENT_YEAR}
           </span>
+          <span style={{ color: 'var(--line-strong)' }}>·</span>
+          <span>
+            Built by{' '}
+            <a href="https://www.rohanram.in" target="_blank" rel="noreferrer">
+              RohanRam
+            </a>
+          </span>
         </div>
         <div className="footer-links">
           <span>Private by default</span>
