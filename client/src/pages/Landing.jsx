@@ -55,6 +55,9 @@ export default function Landing({ user }) {
   const ribbonRef = useRef(null);
   const sheetRef = useRef(null);
   const glareRef = useRef(null);
+  const featuresRef = useRef(null);
+  const samplePanelRef = useRef(null);
+  const sampleGlareRef = useRef(null);
   const prefersReduced = useReducedMotion();
   const { scrollTo } = useSmoothScroll();
   const location = useLocation();
@@ -174,59 +177,68 @@ export default function Landing({ user }) {
     return () => ctx.revert();
   }, [prefersReduced]);
 
-  // 3D cursor-tracking parallax for the Almanac preview card (zero React re-renders)
+  // 3D cursor-tracking parallax for the Almanac preview card and Metrics panel (zero React re-renders)
   useEffect(() => {
-    if (prefersReduced || !heroRef.current || !sheetRef.current) return undefined;
+    if (prefersReduced) return undefined;
     if (!window.matchMedia('(pointer: fine)').matches) return undefined;
 
-    const heroEl = heroRef.current;
-    const sheetEl = sheetRef.current;
-    const glareEl = glareRef.current;
+    const bindTilt = (trackEl, cardEl, glareEl, opts = {}) => {
+      if (!trackEl || !cardEl) return () => {};
+      const maxRy = opts.maxRy ?? 5.5;
+      const maxRx = opts.maxRx ?? 4.5;
+      const shiftX = opts.shiftX ?? 8;
+      const shiftY = opts.shiftY ?? 6;
 
-    const rxTo = gsap.quickTo(sheetEl, 'rotationX', { duration: 0.45, ease: 'power3.out' });
-    const ryTo = gsap.quickTo(sheetEl, 'rotationY', { duration: 0.45, ease: 'power3.out' });
-    const xTo = gsap.quickTo(sheetEl, 'x', { duration: 0.45, ease: 'power3.out' });
-    const yTo = gsap.quickTo(sheetEl, 'y', { duration: 0.45, ease: 'power3.out' });
-    const gxTo = glareEl ? gsap.quickTo(glareEl, 'xPercent', { duration: 0.4, ease: 'power3.out' }) : null;
-    const gyTo = glareEl ? gsap.quickTo(glareEl, 'yPercent', { duration: 0.4, ease: 'power3.out' }) : null;
-    const goTo = glareEl ? gsap.quickTo(glareEl, 'opacity', { duration: 0.35, ease: 'power2.out' }) : null;
+      const rxTo = gsap.quickTo(cardEl, 'rotationX', { duration: 0.45, ease: 'power3.out' });
+      const ryTo = gsap.quickTo(cardEl, 'rotationY', { duration: 0.45, ease: 'power3.out' });
+      const xTo = gsap.quickTo(cardEl, 'x', { duration: 0.45, ease: 'power3.out' });
+      const yTo = gsap.quickTo(cardEl, 'y', { duration: 0.45, ease: 'power3.out' });
+      const gxTo = glareEl ? gsap.quickTo(glareEl, 'xPercent', { duration: 0.4, ease: 'power3.out' }) : null;
+      const gyTo = glareEl ? gsap.quickTo(glareEl, 'yPercent', { duration: 0.4, ease: 'power3.out' }) : null;
+      const goTo = glareEl ? gsap.quickTo(glareEl, 'opacity', { duration: 0.35, ease: 'power2.out' }) : null;
 
-    const onMove = (e) => {
-      const rect = sheetEl.getBoundingClientRect();
-      // Normalize pointer relative to card center, clamped cleanly so motion stays restrained
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const nx = Math.max(-1, Math.min(1, (e.clientX - cx) / (rect.width * 0.65)));
-      const ny = Math.max(-1, Math.min(1, (e.clientY - cy) / (rect.height * 0.9)));
+      const onMove = (e) => {
+        const rect = cardEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const nx = Math.max(-1, Math.min(1, (e.clientX - cx) / (rect.width * 0.65)));
+        const ny = Math.max(-1, Math.min(1, (e.clientY - cy) / (rect.height * 0.9)));
 
-      // Card tilts to face the cursor
-      ryTo(nx * 5.5);
-      rxTo(-ny * 4.5);
-      xTo(nx * 8);
-      yTo(ny * 6);
+        ryTo(nx * maxRy);
+        rxTo(-ny * maxRx);
+        xTo(nx * shiftX);
+        yTo(ny * shiftY);
 
-      // Move monochrome surface sheen with pointer (GPU transform only)
-      if (gxTo && gyTo && goTo) {
-        gxTo(nx * 36);
-        gyTo(ny * 36);
-        goTo(1);
-      }
+        if (gxTo && gyTo && goTo) {
+          gxTo(nx * 36);
+          gyTo(ny * 36);
+          goTo(1);
+        }
+      };
+
+      const onLeave = () => {
+        rxTo(0);
+        ryTo(0);
+        xTo(0);
+        yTo(0);
+        if (goTo) goTo(0);
+      };
+
+      trackEl.addEventListener('pointermove', onMove, { passive: true });
+      trackEl.addEventListener('pointerleave', onLeave, { passive: true });
+
+      return () => {
+        trackEl.removeEventListener('pointermove', onMove);
+        trackEl.removeEventListener('pointerleave', onLeave);
+      };
     };
 
-    const onLeave = () => {
-      rxTo(0);
-      ryTo(0);
-      xTo(0);
-      yTo(0);
-      if (goTo) goTo(0);
-    };
-
-    heroEl.addEventListener('pointermove', onMove, { passive: true });
-    heroEl.addEventListener('pointerleave', onLeave, { passive: true });
+    const cleanupHero = bindTilt(heroRef.current, sheetRef.current, glareRef.current);
+    const cleanupSample = bindTilt(featuresRef.current, samplePanelRef.current, sampleGlareRef.current);
 
     return () => {
-      heroEl.removeEventListener('pointermove', onMove);
-      heroEl.removeEventListener('pointerleave', onLeave);
+      cleanupHero();
+      cleanupSample();
     };
   }, [prefersReduced]);
 
@@ -465,7 +477,7 @@ export default function Landing({ user }) {
       </section>
 
       {/* Feature breakdown */}
-      <section className="landing-section landing-section-alt" id="features">
+      <section className="landing-section landing-section-alt" id="features" ref={featuresRef}>
         <div className="wrap editorial-split">
           <div className="editorial-copy" data-reveal>
             <span className="index-label">What is measured</span>
@@ -500,8 +512,10 @@ export default function Landing({ user }) {
             </a>
           </div>
 
-          <div className="sample-panel" data-reveal>
-            <div className="sample-panel-head">
+          <div className="almanac-tilt-stage" data-reveal>
+            <div className="sample-panel" ref={samplePanelRef}>
+              <div className="almanac-glare" ref={sampleGlareRef} aria-hidden="true" />
+              <div className="sample-panel-head">
               <div className="sample-panel-title">
                 <strong>Monthly rhythm</strong>
                 <span>Illustrative distribution · peak month highlighted</span>
@@ -547,6 +561,7 @@ export default function Landing({ user }) {
                 </strong>
                 <span>Monthly high</span>
               </div>
+            </div>
             </div>
           </div>
         </div>

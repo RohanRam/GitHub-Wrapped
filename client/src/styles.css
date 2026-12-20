@@ -1108,10 +1108,23 @@ img {
 
 /* Code-built monthly bar preview card */
 .sample-panel {
+  position: relative;
   border: 1px solid var(--line-strong);
   border-radius: var(--r-xl);
   background: var(--surface);
   padding: 24px;
+  overflow: hidden;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.32);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.sample-panel-head,
+.sample-bars,
+.sample-bar-labels,
+.sample-panel-foot {
+  position: relative;
+  z-index: 1;
 }
 
 .sample-panel-head {
