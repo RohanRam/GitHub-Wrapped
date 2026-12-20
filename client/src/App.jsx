@@ -42,7 +42,9 @@ function Header({ user, onLogout }) {
   useEffect(() => {
     let isCompact = false;
     const onScroll = () => {
-      const next = window.scrollY > 56;
+      const y = window.scrollY;
+      // Hysteresis prevents flickering near the top threshold
+      const next = isCompact ? y > 24 : y > 72;
       if (next !== isCompact) {
         isCompact = next;
         setScrolled(next);
@@ -73,31 +75,19 @@ function Header({ user, onLogout }) {
 
   return (
     <header className="topbar">
-      <motion.div
-        layout
-        transition={{ duration: 0.45, ease: EASE }}
-        style={{ borderRadius: 9999 }}
-        className={`topbar-pill${scrolled ? ' is-scrolled' : ''}`}
+      <div
+        className={`topbar-pill${scrolled ? ' is-scrolled' : ''}${user ? ' is-signed-in' : ''}`}
       >
-        <motion.div
-          layout="position"
-          transition={{ duration: 0.45, ease: EASE }}
-          className="topbar-slot"
-        >
+        <div className="topbar-slot">
           <Link to="/" className="brand" onClick={handleHome}>
             <BrandMark />
             <span>
               github<span className="brand-muted">wrapped</span>
             </span>
           </Link>
-        </motion.div>
+        </div>
 
-        <motion.nav
-          layout="position"
-          transition={{ duration: 0.45, ease: EASE }}
-          className="topbar-nav"
-          aria-label="Primary"
-        >
+        <nav className="topbar-nav" aria-label="Primary">
           <Link to="/" onClick={handleHome}>
             Home
           </Link>
@@ -107,13 +97,9 @@ function Header({ user, onLogout }) {
           <a href="/#features" onClick={(e) => handleSectionLink(e, '#features')}>
             Metrics
           </a>
-        </motion.nav>
+        </nav>
 
-        <motion.div
-          layout="position"
-          transition={{ duration: 0.45, ease: EASE }}
-          className="topbar-actions"
-        >
+        <div className="topbar-actions">
           {user ? (
             <>
               <Link className="user-chip" to={`/dashboard/${CURRENT_YEAR}`}>
@@ -135,8 +121,8 @@ function Header({ user, onLogout }) {
               Connect
             </a>
           )}
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
     </header>
   );
 }

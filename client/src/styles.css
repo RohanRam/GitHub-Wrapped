@@ -200,8 +200,11 @@ img {
 }
 
 .topbar-pill {
+  --pill-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pill-dur: 500ms;
   pointer-events: auto;
-  width: min(760px, 100%);
+  width: 100%;
+  max-width: 760px;
   height: 54px;
   padding: 6px 6px 6px 20px;
   border-radius: 9999px;
@@ -212,8 +215,13 @@ img {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  transition: box-shadow 360ms var(--ease), background-color 360ms var(--ease);
+  gap: 24px;
+  transition:
+    max-width var(--pill-dur) var(--pill-ease),
+    height var(--pill-dur) var(--pill-ease),
+    padding var(--pill-dur) var(--pill-ease),
+    gap var(--pill-dur) var(--pill-ease),
+    box-shadow var(--pill-dur) var(--pill-ease);
 }
 
 .topbar-slot {
@@ -223,26 +231,27 @@ img {
 }
 
 .topbar-pill.is-scrolled {
-  width: auto;
-  max-width: 100%;
-  height: 44px;
-  padding: 5px 5px 5px 12px;
-  justify-content: center;
-  gap: 16px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.44);
+  max-width: 472px;
+  height: 46px;
+  padding: 5px 5px 5px 14px;
+  gap: 18px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+}
+
+.topbar-pill.is-scrolled.is-signed-in {
+  max-width: 560px;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-size: 15px;
+  gap: 8px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
   color: #111113;
   white-space: nowrap;
-  transition: font-size 360ms var(--ease), gap 360ms var(--ease);
 }
 
 .brand > span:last-child {
@@ -251,29 +260,16 @@ img {
   align-items: baseline;
 }
 
-.topbar-pill.is-scrolled .brand {
-  font-size: 13px;
-  gap: 7px;
-}
-
 .brand-mark {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 2px;
-  padding: 4px;
+  padding: 3px;
   border-radius: 6px;
   background: #111113;
   flex-shrink: 0;
-  transition: width 360ms var(--ease), height 360ms var(--ease), padding 360ms var(--ease);
-}
-
-.topbar-pill.is-scrolled .brand-mark {
-  width: 20px;
-  height: 20px;
-  padding: 3px;
-  border-radius: 5px;
 }
 
 .brand-mark i {
@@ -295,11 +291,12 @@ img {
   display: flex;
   align-items: center;
   gap: 28px;
-  transition: gap 360ms var(--ease);
+  flex-shrink: 0;
+  transition: gap var(--pill-dur) var(--pill-ease);
 }
 
 .topbar-pill.is-scrolled .topbar-nav {
-  gap: 16px;
+  gap: 18px;
 }
 
 .topbar-nav a {
@@ -310,11 +307,7 @@ img {
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  transition: color var(--dur-fast) var(--ease), font-size 360ms var(--ease);
-}
-
-.topbar-pill.is-scrolled .topbar-nav a {
-  font-size: 13px;
+  transition: color var(--dur-fast) var(--ease);
 }
 
 .topbar-nav a:hover {
@@ -325,6 +318,7 @@ img {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .pill-cta {
@@ -338,14 +332,18 @@ img {
   justify-content: center;
   font-size: 14px;
   font-weight: 500;
+  line-height: 1;
   white-space: nowrap;
-  transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease), height 360ms var(--ease), padding 360ms var(--ease), font-size 360ms var(--ease);
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease),
+    height var(--pill-dur) var(--pill-ease),
+    padding var(--pill-dur) var(--pill-ease);
 }
 
 .topbar-pill.is-scrolled .pill-cta {
-  height: 34px;
-  padding: 0 15px;
-  font-size: 13px;
+  height: 36px;
+  padding: 0 18px;
 }
 
 .pill-cta:hover {
@@ -366,16 +364,18 @@ img {
   background: #111113;
   font-size: 13px;
   font-weight: 500;
+  line-height: 1;
   color: #f5f5f3;
   white-space: nowrap;
-  transition: background-color var(--dur-fast) var(--ease), height 360ms var(--ease), padding 360ms var(--ease), font-size 360ms var(--ease);
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    height var(--pill-dur) var(--pill-ease),
+    padding var(--pill-dur) var(--pill-ease);
 }
 
 .topbar-pill.is-scrolled .user-chip {
-  height: 34px;
-  padding: 3px 12px 3px 4px;
-  font-size: 12px;
-  gap: 6px;
+  height: 36px;
+  padding: 3px 14px 3px 5px;
 }
 
 .user-chip:hover {
@@ -383,11 +383,12 @@ img {
 }
 
 .user-chip img {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 9999px;
   object-fit: cover;
-  transition: width 360ms var(--ease), height 360ms var(--ease);
+  flex-shrink: 0;
+  transition: width var(--pill-dur) var(--pill-ease), height var(--pill-dur) var(--pill-ease);
 }
 
 .topbar-pill.is-scrolled .user-chip img {
@@ -405,12 +406,17 @@ img {
   color: #3f3f46;
   display: grid;
   place-items: center;
-  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), width 360ms var(--ease), height 360ms var(--ease);
+  flex-shrink: 0;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    width var(--pill-dur) var(--pill-ease),
+    height var(--pill-dur) var(--pill-ease);
 }
 
 .topbar-pill.is-scrolled .pill-icon-btn {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
 }
 
 .pill-icon-btn:hover {
@@ -2217,6 +2223,14 @@ img {
   .topbar-pill {
     padding: 6px 6px 6px 14px;
     gap: 10px;
+  }
+
+  .topbar-pill.is-scrolled {
+    max-width: 290px;
+  }
+
+  .topbar-pill.is-scrolled.is-signed-in {
+    max-width: 340px;
   }
 
   .hero-inner {
