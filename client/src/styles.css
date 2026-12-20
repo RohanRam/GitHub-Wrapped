@@ -980,12 +980,16 @@ img {
 .editorial-copy h2,
 .closing-band h2 {
   margin: 12px 0 0;
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(36px, 4.4vw, 52px);
-  line-height: 1.06;
-  letter-spacing: -0.02em;
-  color: var(--text);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(32px, 3.8vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.section-grid-head .index-label {
+  color: var(--accent);
 }
 
 .section-grid-head p {
