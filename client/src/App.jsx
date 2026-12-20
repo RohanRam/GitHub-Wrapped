@@ -1,92 +1,220 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, Route, Routes, useNavigate, useParams } from 'react-router-dom';
-import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Code2, Download, ExternalLink, Github, GitBranch, GitCommitHorizontal, GitPullRequest, Globe2, Layers3, LockKeyhole, LogOut, Menu, Moon, Share2, Sparkles, Star, TrendingUp, Trophy, Users, X, Zap } from 'lucide-react';
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { ArrowRight, ArrowUpRight, Github, LogOut } from 'lucide-react';
 import { api, githubLoginUrl } from './services/api.js';
+import {
+  BrandMark,
+  CommitMatrixLottie,
+  EASE,
+  ScrollProgressRail,
+  SmoothScroll,
+} from './components/MotionPrimitives.jsx';
+import Landing from './pages/Landing.jsx';
+import Dashboard from './pages/Dashboard.jsx';
+import Wrapped from './pages/Wrapped.jsx';
+import PublicRecap from './pages/PublicRecap.jsx';
 
 const CURRENT_YEAR = new Date().getFullYear();
-const COLORS = ['#c5f467', '#a78bfa', '#72d5c4', '#f7a86a', '#8bb8ff', '#f18eb7'];
 
 function useAuth() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const refresh = async () => { try { const data = await api.me(); setUser(data.user || null); } catch { setUser(null); } finally { setLoading(false); } };
-  useEffect(() => { refresh(); }, []);
-  return { user, loading, refresh, setUser };
+
+  useEffect(() => {
+    api
+      .me()
+      .then((data) => setUser(data.user || null))
+      .catch(() => setUser(null))
+      .finally(() => setLoading(false));
+  }, []);
+
+  return { user, loading, setUser };
 }
 
-function Shell({ user, onLogout, children }) {
-  return <div className="app-shell"><header className="topbar"><Link to="/" className="brand"><span className="brand-mark"><Github size={19}/></span><span>github<span className="brand-light">wrapped</span></span><span className="brand-year">'26</span></Link><nav><a href="#how-it-works">How it works</a><a href="#features">Features</a></nav><div className="top-actions">{user ? <><Link className="user-chip" to="/dashboard/2026"><img src={user.avatarUrl} alt=""/><span>{user.username}</span></Link><button className="icon-button" title="Sign out" onClick={onLogout}><LogOut size={16}/></button></> : <a className="button button-small button-outline" href={githubLoginUrl}><Github size={15}/> Connect GitHub</a>}</div></header>{children}<footer className="footer"><span>GITHUB WRAPPED · YOUR YEAR IN CODE</span><span>Built for the people who build things.</span><a href="https://github.com" target="_blank" rel="noreferrer">Powered by GitHub <ArrowUpRight size={12}/></a></footer></div>;
+function Header({ user, onLogout }) {
+  return (
+    <header className="topbar">
+      <div className="wrap topbar-inner">
+        <Link to="/" className="brand">
+          <BrandMark />
+          <span>
+            github<span className="brand-muted">wrapped</span>
+          </span>
+          <span className="brand-index">{CURRENT_YEAR}</span>
+        </Link>
+
+        <nav className="topbar-nav" aria-label="Primary">
+          <a href="/#how-it-works">Process</a>
+          <a href="/#features">Metrics</a>
+        </nav>
+
+        <div className="topbar-actions">
+          {user ? (
+            <>
+              <Link className="user-chip" to={`/dashboard/${CURRENT_YEAR}`}>
+                <img src={user.avatarUrl} alt="" />
+                <span>{user.username}</span>
+              </Link>
+              <button
+                type="button"
+                className="icon-btn"
+                title="Sign out"
+                aria-label="Sign out"
+                onClick={onLogout}
+              >
+                <LogOut size={16} strokeWidth={1.5} />
+              </button>
+            </>
+          ) : (
+            <a className="btn btn-secondary btn-sm" href={githubLoginUrl}>
+              <Github size={15} strokeWidth={1.5} />
+              Connect GitHub
+            </a>
+          )}
+        </div>
+      </div>
+    </header>
+  );
 }
 
-function Landing({ user }) {
-  return <main><section className="hero wrap"><div className="hero-copy"><div className="eyebrow"><span className="pulse-dot"/> THE DEVELOPER YEARBOOK · 2026</div><h1>Your year in code.<br/><span className="text-gradient">Finally, a story.</span></h1><p className="hero-lede">Every commit, contribution and late-night breakthrough — turned into a recap worth sharing.</p><div className="hero-actions">{user ? <Link className="button button-primary" to="/dashboard/2026">Open my recap <ArrowRight size={17}/></Link> : <a className="button button-primary" href={githubLoginUrl}><Github size={18}/> Connect GitHub <ArrowRight size={16}/></a>}<a className="text-link" href="#how-it-works">See how it works <ArrowDownRight size={15}/></a></div><div className="hero-proof"><div className="avatar-stack"><span>G</span><span>W</span><span>26</span></div><p><strong>Your developer year, decoded.</strong><br/>Private by default. Share when you're ready.</p></div></div><div className="hero-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="orbit-core"><Github size={70} strokeWidth={1.1}/></div><div className="float-card float-card-top"><span className="mini-label">YOUR TOP LANGUAGE</span><strong>JavaScript</strong><span className="mini-bar"><i/></span></div><div className="float-card float-card-bottom"><span className="mini-label">CONTRIBUTIONS</span><strong>01,284 <span>↗</span></strong><small>your year, in motion</small></div><div className="spark spark-a">✳</div><div className="spark spark-b">✳</div><div className="art-caption">A little perspective<br/>on a lot of work.</div></div></section><section className="ticker"><div>COMMITS <b>✳</b> CONTRIBUTIONS <b>✳</b> REPOSITORIES <b>✳</b> YOUR YEAR IN CODE <b>✳</b> COMMITS <b>✳</b> CONTRIBUTIONS <b>✳</b></div></section><section className="section wrap" id="how-it-works"><div className="section-heading"><div><div className="eyebrow">THREE STEPS. ONE BIG RECAP.</div><h2>From green squares<br/>to <span className="text-gradient">great stories.</span></h2></div><p>No spreadsheets. No guesswork. Just a thoughtful look at what you made happen this year.</p></div><div className="steps-grid"><article className="step-card"><span className="step-no">01 / CONNECT</span><div className="step-icon"><Github size={25}/></div><h3>Bring your GitHub.</h3><p>Connect securely with read-only access. Your repositories stay yours.</p></article><article className="step-card step-card-accent"><span className="step-no">02 / DISCOVER</span><div className="step-icon"><Layers3 size={25}/></div><h3>Find your patterns.</h3><p>We turn contribution history and repository stats into useful insights.</p></article><article className="step-card"><span className="step-no">03 / SHARE</span><div className="step-icon"><Share2 size={25}/></div><h3>Tell your story.</h3><p>Explore the recap, dig into the dashboard, and share only what you choose.</p></article></div></section><section className="feature-band" id="features"><div className="wrap feature-layout"><div><div className="eyebrow">MORE THAN A NUMBER</div><h2>Your work has<br/>a <span className="text-gradient">whole shape.</span></h2><p>See the rhythm behind your repositories — your busiest months, language mix, contribution streaks and the projects that kept you moving.</p><a className="text-link" href={githubLoginUrl}>Start your recap <ArrowUpRight size={15}/></a></div><div className="preview-card"><div className="preview-top"><span>YOUR 2026 AT A GLANCE</span><span className="live-tag">YEAR TO DATE</span></div><div className="preview-number">1,284<span> contributions</span></div><div className="heatmap-preview">{Array.from({length:91},(_,i)=><i key={i} style={{opacity:[.13,.28,.45,.68,.95][(i*7+i%5)%5]}}/>)}</div><div className="preview-stats"><div><strong>186</strong><span>ACTIVE DAYS</span></div><div><strong>21</strong><span>DAY STREAK</span></div><div><strong>JS</strong><span>TOP LANGUAGE</span></div></div><div className="preview-foot"><span>Illustrative preview</span><span>YOUR YEAR, IN CONTEXT ↗</span></div></div></div></section><section className="closing wrap"><div className="eyebrow">THE YEAR IS STILL YOURS</div><h2>Make the work<br/><span className="text-gradient">mean something.</span></h2><a className="button button-primary" href={githubLoginUrl}><Github size={17}/> Get my GitHub Wrapped <ArrowRight size={16}/></a><p className="privacy-note"><LockKeyhole size={13}/> Your recap is private until you choose to share it.</p></section></main>;
+function Footer() {
+  return (
+    <footer className="footer">
+      <div className="wrap footer-inner">
+        <div className="footer-brand">
+          <span>GitHub Wrapped</span>
+          <span className="mono" style={{ fontSize: 12 }}>
+            {CURRENT_YEAR}
+          </span>
+        </div>
+        <div className="footer-links">
+          <span>Private by default</span>
+          <a href="https://github.com" target="_blank" rel="noreferrer">
+            GitHub
+            <ArrowUpRight size={13} strokeWidth={1.5} />
+          </a>
+        </div>
+      </div>
+    </footer>
+  );
 }
 
-function Stat({ label, value, icon: Icon, note }) { return <div className="stat-card"><div className="stat-top"><span>{label}</span>{Icon && <Icon size={17}/>}</div><strong>{value ?? '—'}</strong>{note && <small>{note}</small>}</div>; }
-function downloadRecapCard(username, year, analytics) {
-  const canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1350;
-  const ctx = canvas.getContext('2d'); if (!ctx) return;
-  const bg = ctx.createLinearGradient(0, 0, 1080, 1350); bg.addColorStop(0, '#151d10'); bg.addColorStop(.58, '#11140f'); bg.addColorStop(1, '#211b31');
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1350);
-  ctx.strokeStyle = '#52683a'; ctx.lineWidth = 2; ctx.strokeRect(42, 42, 996, 1266);
-  ctx.fillStyle = '#c5f467'; ctx.font = '500 25px monospace'; ctx.fillText('GITHUB WRAPPED', 90, 120);
-  ctx.fillStyle = '#9aa58e'; ctx.font = '22px monospace'; ctx.fillText(String(year) + '  /  YOUR YEAR IN CODE', 90, 170);
-  ctx.fillStyle = '#f1f3ec'; ctx.font = '600 68px sans-serif'; ctx.fillText('A year of building.', 90, 290);
-  ctx.fillStyle = '#c5f467'; ctx.font = '700 142px sans-serif'; ctx.fillText(Number(analytics.overview.totalContributions || 0).toLocaleString(), 82, 490);
-  ctx.fillStyle = '#c4cbb9'; ctx.font = '30px sans-serif'; ctx.fillText('CONTRIBUTIONS', 95, 545);
-  const stats = [[String(analytics.overview.activeDays), 'ACTIVE DAYS'], [String(analytics.overview.longestStreak) + 'd', 'LONGEST STREAK'], [analytics.languages[0]?.name || '—', 'TOP LANGUAGE']];
-  stats.forEach((item, i) => { const x = 90 + i * 310; ctx.fillStyle = '#f1f3ec'; ctx.font = '600 42px sans-serif'; ctx.fillText(item[0], x, 675); ctx.fillStyle = '#9aa58e'; ctx.font = '17px monospace'; ctx.fillText(item[1], x, 715); });
-  ctx.fillStyle = '#8f9b80'; ctx.font = '18px monospace'; ctx.fillText('YOUR CONTRIBUTION RHYTHM', 90, 815);
-  const days = analytics.contributions?.daily || [];
-  const start = days.length ? new Date(days[0].date + 'T00:00:00Z') : new Date(Date.UTC(year,0,1)); start.setUTCDate(start.getUTCDate() - start.getUTCDay());
-  const map = new Map(days.map(day => [day.date, day.count]));
-  for (let i = 0; i < 371; i++) { const d = new Date(start); d.setUTCDate(start.getUTCDate() + i); const count = map.get(d.toISOString().slice(0,10)) || 0; const level = count === 0 ? '#293126' : count < 2 ? '#526b37' : count < 5 ? '#789b45' : count < 10 ? '#a1cf56' : '#d0f77d'; ctx.fillStyle = level; ctx.fillRect(90 + Math.floor(i/7)*16, 850 + (i%7)*16, 11, 11); }
-  ctx.fillStyle = '#f1f3ec'; ctx.font = '600 35px sans-serif'; ctx.fillText('@' + username, 90, 1100);
-  ctx.fillStyle = '#9aa58e'; ctx.font = '20px monospace'; ctx.fillText('Every commit tells a story.', 90, 1150);
-  ctx.fillStyle = '#c5f467'; ctx.font = '22px monospace'; ctx.fillText('github-wrapped', 90, 1230);
-  const link = document.createElement('a'); link.download = `github-wrapped-${username}-${year}.png`; link.href = canvas.toDataURL('image/png'); link.click();
+function LoginPrompt() {
+  return (
+    <main className="state-view wrap">
+      <CommitMatrixLottie loop={false} />
+      <h2>Connect your GitHub account</h2>
+      <p>Sign in with read-only access to generate or view your annual recap.</p>
+      <a className="btn btn-accent" href={githubLoginUrl}>
+        <Github size={16} strokeWidth={1.5} />
+        Connect GitHub
+        <ArrowRight size={16} strokeWidth={1.5} />
+      </a>
+    </main>
+  );
 }
 
-function Heatmap({ days=[] }) {
-  const map = new Map(days.map(d=>[d.date,d.count]));
-  const start = new Date(`${days[0]?.date || `${CURRENT_YEAR}-01-01`}T00:00:00Z`);
-  const first = new Date(start); first.setUTCDate(first.getUTCDate()-first.getUTCDay());
-  const totalWeeks = 53;
-  return <div className="heatmap-wrap"><div className="weekday-labels"><span>Mon</span><span>Wed</span><span>Fri</span></div><div className="heatmap-grid">{Array.from({length:totalWeeks*7},(_,i)=>{const d=new Date(first);d.setUTCDate(first.getUTCDate()+i);const key=d.toISOString().slice(0,10);const count=map.get(key)||0;return <i key={key} title={`${key}: ${count} contributions`} className={`heat-cell level-${count===0?0:count<2?1:count<5?2:count<10?3:4}`} style={{gridColumn:Math.floor(i/7)+1,gridRow:(i%7)+1}}/>})}</div></div>;
-}
-function Dashboard({ user, year }) {
-  const [recap,setRecap]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[visibilityBusy,setVisibilityBusy]=useState(false);
-  const load=async()=>{try{setError('');setRecap(await api.recap(year));}catch(e){if(!e.message.includes('not found'))setError(e.message);}};
-  useEffect(()=>{load();},[year]);
-  const generate=async()=>{setBusy(true);setError('');try{setRecap(await api.generate(year));}catch(e){setError(e.message);}finally{setBusy(false);}};
-  const togglePublic=async()=>{setVisibilityBusy(true);try{const r=await api.publish(year,!recap.isPublic);setRecap(r);}catch(e){setError(e.message);}finally{setVisibilityBusy(false);}};
-  const deleteAccount=async()=>{if(!window.confirm('Delete your GitHub Wrapped account, encrypted token and all generated recaps? This cannot be undone.'))return;try{await api.deleteAccount();window.location.href='/';}catch(e){setError(e.message);}};
-  const data=recap?.analytics; const languages=data?.languages||[];
-  return <main className="dashboard wrap"><div className="dash-header"><div><div className="eyebrow">YOUR DEVELOPER YEARBOOK</div><h1>Hey, {user?.name?.split(' ')[0]||user?.username}.</h1><p>Here's what your code has been up to.</p></div><div className="dash-actions"><select value={year} onChange={e=>location.href=`/dashboard/${e.target.value}`} aria-label="Select year">{[2026,2025,2024].map(y=><option key={y}>{y}</option>)}</select><button className="button button-primary" onClick={generate} disabled={busy}>{busy?'Crunching the numbers…':'Generate recap'} <Sparkles size={16}/></button></div></div>{error&&<div className="notice notice-error">{error}</div>}{!recap&&!busy&&<div className="empty-state"><div className="empty-icon"><Code2 size={30}/></div><h2>Your year is waiting.</h2><p>Generate your {year} recap to turn your GitHub activity into a story.</p><button className="button button-primary" onClick={generate}>Generate my recap <ArrowRight size={16}/></button></div>}{busy&&<div className="loading-state"><div className="loader"/><h2>Reading between the green squares.</h2><p>Gathering contribution data and finding your patterns. This can take a little while.</p></div>}{recap&&data&&<><div className="dash-meta"><span className="status-pill"><i/>{recap.isCompleteYear?'FULL YEAR':'YEAR TO DATE'}</span><span>Updated {new Date(recap.generatedAt).toLocaleString()}</span><button className="text-button" onClick={generate}>Refresh data ↻</button></div><div className="stats-grid"><Stat label="CONTRIBUTIONS" value={data.overview.totalContributions.toLocaleString()} icon={Zap} note="GitHub contribution calendar"/><Stat label="COMMIT CONTRIBUTIONS" value={data.overview.commitContributions?.toLocaleString()??'—'} icon={GitCommitHorizontal}/><Stat label="ACTIVE DAYS" value={data.overview.activeDays.toLocaleString()} icon={CalendarDays}/><Stat label="LONGEST STREAK" value={`${data.overview.longestStreak} days`} icon={TrendingUp}/></div><div className="dash-grid"><section className="panel contribution-panel"><div className="panel-heading"><div><span className="panel-kicker">SHOWING UP ADDS UP</span><h2>Contribution rhythm</h2></div><span className="panel-caption">{data.period.label}</span></div><Heatmap days={data.contributions.daily}/><div className="heat-legend"><span>Less</span>{[0,1,2,3,4].map(x=><i key={x} className={`heat-cell level-${x}`}/>)}<span>More</span></div><div className="month-highlight"><div><span>YOUR MOST ACTIVE MONTH</span><strong>{data.highlights.mostActiveMonth||'—'}</strong></div><div><span>AVERAGE / ACTIVE DAY</span><strong>{data.overview.averagePerActiveDay}</strong></div></div></section><section className="panel language-panel"><div className="panel-heading"><div><span className="panel-kicker">YOUR TOOLKIT</span><h2>Language mix</h2></div><Code2 size={18}/></div>{languages.length?<><div className="language-chart"><ResponsiveContainer width="100%" height={190}><PieChart><Pie data={languages.slice(0,6)} dataKey="bytes" nameKey="name" innerRadius={57} outerRadius={82} paddingAngle={3}>{languages.slice(0,6).map((l,i)=><Cell key={l.name} fill={COLORS[i%COLORS.length]}/>)}</Pie><Tooltip formatter={v=>`${Number(v).toLocaleString()} bytes`}/></PieChart></ResponsiveContainer><div className="chart-center"><strong>{languages[0]?.name||'—'}</strong><span>TOP LANGUAGE</span></div></div><div className="language-list">{languages.slice(0,5).map((l,i)=><div className="language-row" key={l.name}><i style={{background:COLORS[i%COLORS.length]}}/><span>{l.name}</span><strong>{l.percentage}%</strong></div>)}</div></>:<p className="muted">Language data isn't available for the repositories we could access.</p>}</section><section className="panel monthly-panel"><div className="panel-heading"><div><span className="panel-kicker">THE YEAR IN MOTION</span><h2>Month by month</h2></div><TrendingUp size={18}/></div><ResponsiveContainer width="100%" height={220}><BarChart data={data.contributions.monthly} margin={{top:8,right:0,left:-22,bottom:0}}><CartesianGrid stroke="#292d26" vertical={false}/><XAxis dataKey="month" tick={{fill:'#878e7e',fontSize:11}} axisLine={false} tickLine={false}/><YAxis tick={{fill:'#878e7e',fontSize:10}} axisLine={false} tickLine={false}/><Tooltip contentStyle={{background:'#1b2018',border:'1px solid #353c2d',borderRadius:10,color:'#fff'}}/><Bar dataKey="count" fill="#c5f467" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></section><section className="panel activity-panel"><div className="panel-heading"><div><span className="panel-kicker">BEYOND THE COMMIT</span><h2>More ways you showed up</h2></div><GitBranch size={18}/></div><div className="activity-metrics"><div><GitPullRequest size={17}/><strong>{data.pullRequests.opened??'—'}</strong><span>PRs opened</span></div><div><Check size={17}/><strong>{data.pullRequests.merged??'—'}</strong><span>PRs merged</span></div><div><Layers3 size={17}/><strong>{data.issues.opened??'—'}</strong><span>Issues opened</span></div><div><Star size={17}/><strong>{data.repositories.created??'—'}</strong><span>Repos created</span></div></div><div className="top-repo"><span>TOP CONTRIBUTION REPOSITORY</span><strong>{data.highlights.topRepository||'Not enough data yet'}</strong></div></section>{data.aiReview&&<section className="panel ai-panel"><div className="panel-heading"><div><span className="panel-kicker">A LITTLE HELP FROM AI</span><h2>{data.aiReview.headline||'Your year, in perspective'}</h2></div><Sparkles size={18}/></div><p>{data.aiReview.review}</p><div className="ai-tags"><span>{data.aiReview.personality||'The Builder'}</span><span>{data.aiReview.highlight||'Keep building.'}</span></div><blockquote>{data.aiReview.roast}</blockquote></section>}</div><section className="recap-cta"><div><div className="eyebrow">THE STORY BEHIND THE STATS</div><h2>Your year deserves<br/>a <span className="text-gradient">proper ending.</span></h2><p>Step through your highlights in a full-screen recap.</p></div><Link className="button button-primary" to={`/wrapped/${year}`}>Open my Wrapped <ArrowRight size={16}/></Link></section><section className="privacy-panel"><div><LockKeyhole size={18}/><div><strong>{recap.isPublic?'Your recap is public':'Your recap is private'}</strong><p>{recap.isPublic?'Anyone with your recap link can see the public summary.':'Only you can see your recap. Publish it when you are ready to share.'}</p></div></div><button className="button button-outline" onClick={togglePublic} disabled={visibilityBusy}>{visibilityBusy?'Saving…':recap.isPublic?'Make private':'Publish recap'} <Globe2 size={15}/></button>{recap.isPublic&&<button className="button button-ghost" onClick={()=>navigator.clipboard.writeText(`${location.origin}/u/${user.username}/${year}`)}>Copy public link <Share2 size={14}/></button>}<button className="text-button delete-button" onClick={deleteAccount}>Delete my data</button></section></>}</main>;
+function NotFound() {
+  return (
+    <main className="state-view wrap">
+      <span className="index-label">404</span>
+      <h2>Page not found</h2>
+      <p>The address you opened does not match any recap or route.</p>
+      <Link className="btn btn-primary" to="/">
+        Return home
+      </Link>
+    </main>
+  );
 }
 
-function Wrapped({user,year}) {
-  const [recap,setRecap]=useState(null),[index,setIndex]=useState(0),[error,setError]=useState('');
-  useEffect(()=>{api.recap(year).then(setRecap).catch(e=>setError(e.message));},[year]);
-  const slides=useMemo(()=>{if(!recap?.analytics)return[];const a=recap.analytics;return[
-    {tag:'YOUR YEAR IN CODE',title:`${year} had\na lot to say.`,body:`And you answered with ${a.overview.totalContributions.toLocaleString()} contributions.`,big:a.overview.totalContributions.toLocaleString(),label:'TOTAL CONTRIBUTIONS',tone:'lime'},
-    {tag:'CONSISTENCY LOOKS GOOD ON YOU',title:`You showed up\n${a.overview.activeDays} days.`,body:`Your longest contribution streak was ${a.overview.longestStreak} days. Small steps, stacked up.`,big:`${a.overview.longestStreak} days`,label:'LONGEST STREAK',tone:'purple'},
-    {tag:'YOUR DEVELOPER TOOLKIT',title:`Your top language\nwas ${a.languages[0]?.name||'code'}.`,body:`It made up ${a.languages[0]?.percentage??0}% of the language bytes across the repositories we could inspect.`,big:a.languages[0]?.name||'—',label:'TOP LANGUAGE',tone:'lime'},
-    {tag:'PROJECTS, NOT JUST PUSHES',title:'You made space\nfor ideas to grow.',body:`You created ${a.repositories.created??0} repositories this year. Your most active contribution repository was ${a.highlights.topRepository||'not identified'}.`,big:a.repositories.created??0,label:'REPOSITORIES CREATED',tone:'purple'},
-    {tag:'YOUR DEVELOPER ENERGY',title:a.aiReview?.personality||a.personality||'The Builder',body:a.aiReview?.roast||'A year of ideas turned into real work. Keep going.',big:a.aiReview?.personality||a.personality||'Builder',label:'YOUR DEVELOPER PERSONALITY',tone:'purple'},
-    {tag:'THAT WAS YOUR 2026',title:'Keep building.\nKeep becoming.',body:a.aiReview?.review||'Your work is more than a green square. It is a trail of things you learned, tried and shipped.',big:a.overview.totalContributions.toLocaleString(),label:'CONTRIBUTIONS AND COUNTING',tone:'lime'}
-  ];},[recap,year]);
-  if(error)return <div className="center-state"><p>{error}</p><Link className="button button-primary" to={`/dashboard/${year}`}>Back to dashboard</Link></div>;
-  if(!slides.length)return <div className="loading-state"><div className="loader"/><h2>Preparing your story…</h2></div>;
-  const slide=slides[index];
-  const change=(step)=>setIndex(i=>Math.max(0,Math.min(slides.length-1,i+step)));
-  return <main className={`story-screen story-${slide.tone}`}><header className="story-top"><Link to={`/dashboard/${year}`} className="story-back"><ArrowLeft size={17}/> Dashboard</Link><span>GITHUB WRAPPED · {year}</span><button className="icon-button" onClick={async()=>{const payload={title:`${user?.username}'s GitHub Wrapped ${year}`,url:location.href};if(navigator.share){await navigator.share(payload);}else if(navigator.clipboard){await navigator.clipboard.writeText(payload.url);alert('Recap link copied.');}}}><Share2 size={17}/></button></header><div className="story-progress">{slides.map((s,i)=><i key={i} className={i<=index?'active':''}/>)}</div><button className="story-hit story-hit-left" onClick={()=>change(-1)} disabled={index===0} aria-label="Previous slide"/><button className="story-hit story-hit-right" onClick={()=>change(1)} disabled={index===slides.length-1} aria-label="Next slide"/><section className="story-content" key={index}><div className="eyebrow">{slide.tag}</div><h1>{slide.title.split('\n').map((line,i)=><span key={i}>{line}<br/></span>)}</h1><div className="story-orb"><div className="orb-ring"/><strong>{slide.big}</strong><span>{slide.label}</span></div><p>{slide.body}</p></section><footer className="story-footer"><span>{String(index+1).padStart(2,'0')} / {String(slides.length).padStart(2,'0')}</span><div><button className="button button-outline" onClick={()=>change(-1)} disabled={index===0}>Back</button>{index<slides.length-1?<button className="button button-primary" onClick={()=>change(1)}>Next <ArrowRight size={15}/></button>:<><button className="button button-outline" onClick={()=>downloadRecapCard(user.username,year,recap.analytics)}><Download size={15}/> Download card</button><Link className="button button-primary" to={`/dashboard/${year}`}>Explore analytics <ArrowRight size={15}/></Link></>}</div></footer></main>;
+export default function App() {
+  const auth = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [toast, setToast] = useState('');
+
+  const isStory = location.pathname.startsWith('/wrapped/');
+
+  const notify = useCallback((message) => {
+    setToast(message);
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const t = window.setTimeout(() => setToast(''), 2600);
+    return () => window.clearTimeout(t);
+  }, [toast]);
+
+  const logout = async () => {
+    try {
+      await api.logout();
+    } finally {
+      auth.setUser(null);
+      navigate('/');
+    }
+  };
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <SmoothScroll disabled={isStory}>
+        <div className="app-shell">
+          {!isStory && <ScrollProgressRail />}
+          {!isStory && <Header user={auth.user} onLogout={logout} />}
+
+          <Routes>
+            <Route path="/" element={<Landing user={auth.user} />} />
+            <Route
+              path="/dashboard/:year"
+              element={
+                auth.loading ? (
+                  <main className="state-view wrap">
+                    <CommitMatrixLottie large />
+                  </main>
+                ) : auth.user ? (
+                  <Dashboard user={auth.user} onNotify={notify} />
+                ) : (
+                  <LoginPrompt />
+                )
+              }
+            />
+            <Route
+              path="/wrapped/:year"
+              element={
+                auth.loading ? (
+                  <main className="state-view wrap">
+                    <CommitMatrixLottie large />
+                  </main>
+                ) : auth.user ? (
+                  <Wrapped user={auth.user} onNotify={notify} />
+                ) : (
+                  <LoginPrompt />
+                )
+              }
+            />
+            <Route path="/u/:username/:year" element={<PublicRecap />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+
+          {!isStory && <Footer />}
+
+          <AnimatePresence>
+            {toast && (
+              <motion.div
+                className="toast"
+                role="status"
+                aria-live="polite"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: 0.2, ease: EASE }}
+              >
+                {toast}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </SmoothScroll>
+    </MotionConfig>
+  );
 }
-
-function PublicRecap(){const {username,year}=useParams();const [data,setData]=useState(null),[error,setError]=useState('');useEffect(()=>{api.publicRecap(username,year).then(setData).catch(e=>setError(e.message));},[username,year]);if(error)return <div className="center-state"><h2>Recap unavailable</h2><p>This recap may be private or doesn't exist.</p><Link to="/" className="button button-primary">Go home</Link></div>;if(!data)return <div className="loading-state"><div className="loader"/><p>Loading recap…</p></div>;const a=data.analytics;return <main className="public-page wrap"><div className="public-header"><img src={data.user.avatarUrl} alt=""/><div><div className="eyebrow">A DEVELOPER YEARBOOK</div><h1>{data.user.name||data.user.username}'s {year}</h1><a href={`https://github.com/${data.user.username}`} target="_blank" rel="noreferrer">@{data.user.username} <ExternalLink size={13}/></a></div></div><div className="public-hero"><div className="eyebrow">{a.period.label.toUpperCase()}</div><strong>{a.overview.totalContributions.toLocaleString()}</strong><span>contributions made</span><p>Every contribution is a small part of a bigger story.</p></div><div className="stats-grid"><Stat label="ACTIVE DAYS" value={a.overview.activeDays}/><Stat label="LONGEST STREAK" value={`${a.overview.longestStreak} days`}/><Stat label="TOP LANGUAGE" value={a.languages[0]?.name||'—'}/><Stat label="REPOSITORIES CREATED" value={a.repositories.created}/></div><div className="public-footer">Made with <Link to="/">GitHub Wrapped</Link> · Your year, in code.</div></main>}
-
-function NotFound(){return <div className="center-state"><h2>Lost in the branches?</h2><p>This page doesn't exist.</p><Link className="button button-primary" to="/">Back home</Link></div>}
-export default function App(){const auth=useAuth();const navigate=useNavigate();const logout=async()=>{await api.logout();auth.setUser(null);navigate('/');};return <Shell user={auth.user} onLogout={logout}><Routes><Route path="/" element={<Landing user={auth.user}/>}/><Route path="/dashboard/:year" element={auth.loading?<div className="loading-state"><div className="loader"/></div>:auth.user?<Dashboard user={auth.user} year={Number(getCurrentRouteYear())}/>:<LoginPrompt/>}/><Route path="/wrapped/:year" element={auth.user?<Wrapped user={auth.user} year={Number(getCurrentRouteYear())}/>:<LoginPrompt/>}/><Route path="/u/:username/:year" element={<PublicRecap/>}/><Route path="*" element={<NotFound/>}/></Routes></Shell>}
-function getCurrentRouteYear(){return window.location.pathname.split('/').pop()||'2026'}
-function LoginPrompt(){return <div className="center-state"><div className="empty-icon"><Github size={30}/></div><h2>Connect your GitHub first.</h2><p>Your recap starts with your own activity.</p><a className="button button-primary" href={githubLoginUrl}>Connect GitHub <ArrowRight size={16}/></a></div>}
