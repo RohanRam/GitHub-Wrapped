@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Download, Share2 } from 'lucide-react';
 import { api } from '../services/api.js';
 import { downloadRecapCard } from '../utils/recapCard.js';
-import { CommitMatrixLottie, EASE } from '../components/MotionPrimitives.jsx';
+import { AnimatedNumber, CommitMatrixLottie, EASE } from '../components/MotionPrimitives.jsx';
 
 export default function Wrapped({ user, onNotify }) {
   const { year: yearParam } = useParams();
@@ -35,7 +35,8 @@ export default function Wrapped({ user, onNotify }) {
         label: `${year} overview`,
         title: `${year} in\ncontributions`,
         body: `Recorded across ${a.period.label.toLowerCase()} from your GitHub contribution calendar.`,
-        value: Number(a.overview.totalContributions || 0).toLocaleString(),
+        value: Number(a.overview.totalContributions || 0),
+        valueSuffix: '',
         valueLabel: 'Total contributions',
         isText: false,
       },
@@ -44,7 +45,8 @@ export default function Wrapped({ user, onNotify }) {
         label: 'Consistency',
         title: `Active on\n${a.overview.activeDays} days`,
         body: `An average of ${a.overview.averagePerActiveDay} contributions on every active day inside this window.`,
-        value: `${a.overview.longestStreak}d`,
+        value: Number(a.overview.longestStreak || 0),
+        valueSuffix: 'd',
         valueLabel: 'Longest streak',
         isText: false,
       },
@@ -55,7 +57,9 @@ export default function Wrapped({ user, onNotify }) {
         body: topLang
           ? `Accounted for ${topLang.percentage}% of measured bytes across up to 50 recent public repositories.`
           : 'No language byte counts were returned for your accessible public repositories.',
-        value: topLang ? `${topLang.percentage}%` : '—',
+        value: topLang ? Number(topLang.percentage || 0) : null,
+        valueSuffix: '%',
+        valueFormat: (n) => n.toFixed(1),
         valueLabel: topLang ? topLang.name : 'Measured share',
         isText: false,
       },
@@ -66,7 +70,8 @@ export default function Wrapped({ user, onNotify }) {
         body: a.highlights.topRepository
           ? `Most active contribution repository this period: ${a.highlights.topRepository}.`
           : 'No single top contribution repository was identified for this period.',
-        value: String(a.repositories.created ?? 0),
+        value: Number(a.repositories.created ?? 0),
+        valueSuffix: '',
         valueLabel: 'Public repos created',
         isText: false,
       },
@@ -86,7 +91,8 @@ export default function Wrapped({ user, onNotify }) {
         body:
           a.aiReview?.review ||
           'Download a 1080×1350 card for sharing, or return to the dashboard to manage public visibility.',
-        value: Number(a.overview.totalContributions || 0).toLocaleString(),
+        value: Number(a.overview.totalContributions || 0),
+        valueSuffix: '',
         valueLabel: `${year} total`,
         isText: false,
       },
@@ -246,7 +252,16 @@ export default function Wrapped({ user, onNotify }) {
 
             <div className="story-slide-figure">
               <strong className={`story-figure-value${slide.isText ? ' is-text' : ''}`}>
-                {slide.value}
+                {slide.isText ? (
+                  slide.value
+                ) : (
+                  <AnimatedNumber
+                    value={slide.value}
+                    suffix={slide.valueSuffix || ''}
+                    format={slide.valueFormat}
+                    duration={0.85}
+                  />
+                )}
               </strong>
               <span className="story-figure-label">{slide.valueLabel}</span>
             </div>

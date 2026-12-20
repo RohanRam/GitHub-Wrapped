@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { animate, useMotionValue, useReducedMotion } from 'framer-motion';
+import { animate, useInView, useMotionValue, useReducedMotion } from 'framer-motion';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -67,11 +67,23 @@ export function ScrollProgressRail() {
   );
 }
 
-export function AnimatedNumber({ value, suffix = '', format = (n) => Math.round(n).toLocaleString() }) {
+export function AnimatedNumber({
+  value,
+  suffix = '',
+  duration = 0.95,
+  inView = false,
+  format = (n) => Math.round(n).toLocaleString(),
+}) {
   const prefersReduced = useReducedMotion();
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, amount: 0.4 });
   const numeric = typeof value === 'number' && Number.isFinite(value) ? value : null;
-  const motionVal = useMotionValue(prefersReduced || numeric === null ? 0 : 0);
-  const [display, setDisplay] = useState(() => (numeric === null ? '—' : format(prefersReduced ? numeric : 0)));
+  const motionVal = useMotionValue(0);
+  const [display, setDisplay] = useState(() =>
+    numeric === null ? '—' : format(prefersReduced ? numeric : 0)
+  );
+
+  const shouldRun = numeric !== null && (!inView || isInView);
 
   useEffect(() => {
     if (numeric === null) {
@@ -82,17 +94,22 @@ export function AnimatedNumber({ value, suffix = '', format = (n) => Math.round(
       setDisplay(format(numeric));
       return undefined;
     }
+    if (!shouldRun) {
+      setDisplay(format(0));
+      return undefined;
+    }
+    motionVal.set(0);
     const controls = animate(motionVal, numeric, {
-      duration: 0.7,
+      duration,
       ease: EASE,
       onUpdate: (latest) => setDisplay(format(latest)),
     });
     return () => controls.stop();
-  }, [numeric, prefersReduced]);
+  }, [numeric, prefersReduced, shouldRun, duration]);
 
   if (numeric === null) return <span>—</span>;
   return (
-    <span className="tabular">
+    <span ref={ref} className="tabular">
       {display}
       {suffix}
     </span>

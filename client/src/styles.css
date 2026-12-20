@@ -698,6 +698,15 @@ img {
   aspect-ratio: 1;
   border-radius: 2px;
   background: var(--heat-0);
+  transform-origin: center;
+  transition: transform var(--dur-fast) var(--ease), filter var(--dur-fast) var(--ease);
+}
+
+.almanac-heatmap i:hover {
+  transform: scale(1.22);
+  filter: brightness(1.18);
+  z-index: 1;
+  position: relative;
 }
 
 .almanac-heatmap i.l1 { background: var(--heat-1); }
@@ -757,6 +766,7 @@ img {
   height: 100%;
   border-radius: 2px;
   background: var(--text-secondary);
+  transform-origin: left center;
 }
 
 .bar-fill.is-accent {

@@ -369,7 +369,12 @@ export default function Dashboard({ user, onNotify }) {
                 </div>
                 <div>
                   <span>Average per active day</span>
-                  <strong>{data.overview.averagePerActiveDay}</strong>
+                  <strong>
+                    <AnimatedNumber
+                      value={data.overview.averagePerActiveDay}
+                      format={(n) => n.toFixed(1)}
+                    />
+                  </strong>
                 </div>
                 <div>
                   <span>Top contribution repository</span>
@@ -448,7 +453,13 @@ export default function Dashboard({ user, onNotify }) {
                         </span>
                         <span className="language-stats">
                           <span>{formatBytes(lang.bytes)}</span>
-                          <strong>{lang.percentage}%</strong>
+                          <strong>
+                            <AnimatedNumber
+                              value={lang.percentage}
+                              suffix="%"
+                              format={(n) => n.toFixed(1)}
+                            />
+                          </strong>
                         </span>
                       </div>
                       <div className="bar-track">
@@ -486,35 +497,45 @@ export default function Dashboard({ user, onNotify }) {
                     <GitPullRequest size={16} strokeWidth={1.5} />
                     Pull requests opened
                   </span>
-                  <strong>{data.pullRequests.opened ?? '—'}</strong>
+                  <strong>
+                    <AnimatedNumber value={data.pullRequests.opened} />
+                  </strong>
                 </div>
                 <div className="activity-row">
                   <span className="activity-row-label">
                     <Check size={16} strokeWidth={1.5} />
                     Pull requests merged
                   </span>
-                  <strong>{data.pullRequests.merged ?? '—'}</strong>
+                  <strong>
+                    <AnimatedNumber value={data.pullRequests.merged} />
+                  </strong>
                 </div>
                 <div className="activity-row">
                   <span className="activity-row-label">
                     <GitCommitHorizontal size={16} strokeWidth={1.5} />
                     Issues opened
                   </span>
-                  <strong>{data.issues.opened ?? '—'}</strong>
+                  <strong>
+                    <AnimatedNumber value={data.issues.opened} />
+                  </strong>
                 </div>
                 <div className="activity-row">
                   <span className="activity-row-label">
                     <Check size={16} strokeWidth={1.5} />
                     Issues closed
                   </span>
-                  <strong>{data.issues.closed ?? '—'}</strong>
+                  <strong>
+                    <AnimatedNumber value={data.issues.closed} />
+                  </strong>
                 </div>
                 <div className="activity-row">
                   <span className="activity-row-label">
                     <GitBranch size={16} strokeWidth={1.5} />
                     Public repositories created
                   </span>
-                  <strong>{data.repositories.created ?? '—'}</strong>
+                  <strong>
+                    <AnimatedNumber value={data.repositories.created} />
+                  </strong>
                 </div>
               </div>
             </section>

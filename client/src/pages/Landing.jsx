@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight, ArrowRight, ArrowUpRight, GitCommitHorizontal, Github, Lock, Share2 } from 'lucide-react';
 import heroScene from '../assets/hero-scene.jpg';
 import { githubLoginUrl } from '../services/api.js';
-import { EASE } from '../components/MotionPrimitives.jsx';
+import { AnimatedNumber, EASE } from '../components/MotionPrimitives.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -102,6 +102,48 @@ export default function Landing({ user }) {
         });
       });
 
+      // Heatmap diagonal wave sweep across the 26x7 preview grid
+      gsap.fromTo(
+        '.almanac-heatmap i',
+        { opacity: 0, scale: 0.35 },
+        {
+          opacity: 1,
+          scale: 1,
+          duration: 0.42,
+          ease: 'power2.out',
+          stagger: {
+            amount: 0.85,
+            from: 'start',
+            grid: [7, 26],
+            axis: 'x',
+          },
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '.almanac-sheet',
+            start: 'top 88%',
+            once: true,
+          },
+        }
+      );
+
+      // Language bar sweep inside the almanac preview sheet
+      gsap.fromTo(
+        '.almanac-lang-row .bar-fill',
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          duration: 0.7,
+          stagger: 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: '.almanac-sheet',
+            start: 'top 88%',
+            once: true,
+          },
+        }
+      );
+
       // Staggered bar sweep for the illustrative monthly chart
       gsap.from('.sample-bar-fill', {
         scaleY: 0,
@@ -195,15 +237,21 @@ export default function Landing({ user }) {
                   <div className="almanac-kpi-row">
                     <div className="almanac-kpi is-primary">
                       <span>Total contributions</span>
-                      <strong>1,196</strong>
+                      <strong>
+                        <AnimatedNumber value={1196} duration={1.15} inView />
+                      </strong>
                     </div>
                     <div className="almanac-kpi">
                       <span>Active days</span>
-                      <strong>184</strong>
+                      <strong>
+                        <AnimatedNumber value={184} duration={0.95} inView />
+                      </strong>
                     </div>
                     <div className="almanac-kpi">
                       <span>Longest streak</span>
-                      <strong>19 days</strong>
+                      <strong>
+                        <AnimatedNumber value={19} suffix=" days" duration={0.85} inView />
+                      </strong>
                     </div>
                   </div>
 
@@ -227,7 +275,15 @@ export default function Landing({ user }) {
                         <div className="almanac-lang-row" key={lang.name}>
                           <div className="almanac-lang-meta">
                             <span>{lang.name}</span>
-                            <span>{lang.share}%</span>
+                            <span>
+                              <AnimatedNumber
+                                value={lang.share}
+                                suffix="%"
+                                duration={0.9}
+                                inView
+                                format={(n) => n.toFixed(1)}
+                              />
+                            </span>
                           </div>
                           <div className="bar-track">
                             <div
@@ -392,11 +448,20 @@ export default function Landing({ user }) {
                 <span>Peak month</span>
               </div>
               <div>
-                <strong>6.5</strong>
+                <strong>
+                  <AnimatedNumber
+                    value={6.5}
+                    duration={0.9}
+                    inView
+                    format={(n) => n.toFixed(1)}
+                  />
+                </strong>
                 <span>Avg per active day</span>
               </div>
               <div>
-                <strong>149</strong>
+                <strong>
+                  <AnimatedNumber value={149} duration={1.0} inView />
+                </strong>
                 <span>Monthly high</span>
               </div>
             </div>
