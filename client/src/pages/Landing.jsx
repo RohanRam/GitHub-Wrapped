@@ -257,10 +257,10 @@ export default function Landing({ user }) {
               laid out clearly
             </h1>
 
-            <p className="hero-lede">
+            {/* <p className="hero-lede">
               Turn your contribution calendar, public repositories, and pull requests into a
               structured annual recap, a six-slide presentation, and an optional public link.
-            </p>
+            </p> */}
 
             <div className="hero-actions">
               {user ? (
@@ -300,90 +300,90 @@ export default function Landing({ user }) {
               <div className="almanac-sheet" ref={sheetRef}>
                 <div className="almanac-glare" ref={glareRef} aria-hidden="true" />
                 <div className="almanac-topbar">
-                <div className="almanac-topbar-left">
-                  <span className="period-tag">
-                    <span className="dot" />
-                    Sample preview
-                  </span>
-                  <span>@developer / {CURRENT_YEAR}</span>
-                </div>
-                <span>Year to date</span>
-              </div>
-
-              <div className="almanac-body">
-                <div className="almanac-lead">
-                  <div className="almanac-kpi-row">
-                    <div className="almanac-kpi is-primary">
-                      <span>Total contributions</span>
-                      <strong>
-                        <AnimatedNumber value={1196} duration={1.15} inView />
-                      </strong>
-                    </div>
-                    <div className="almanac-kpi">
-                      <span>Active days</span>
-                      <strong>
-                        <AnimatedNumber value={184} duration={0.95} inView />
-                      </strong>
-                    </div>
-                    <div className="almanac-kpi">
-                      <span>Longest streak</span>
-                      <strong>
-                        <AnimatedNumber value={19} suffix=" days" duration={0.85} inView />
-                      </strong>
-                    </div>
+                  <div className="almanac-topbar-left">
+                    <span className="period-tag">
+                      <span className="dot" />
+                      Sample preview
+                    </span>
+                    <span>@developer / {CURRENT_YEAR}</span>
                   </div>
+                  <span>Year to date</span>
+                </div>
 
-                  <div className="almanac-heatmap" aria-hidden="true">
-                    {PREVIEW_COLUMNS.map((column, colIdx) => (
-                      <div className="almanac-hm-col" key={colIdx}>
-                        {column.map((level, rowIdx) => (
-                          <i key={rowIdx} className={level ? `l${level}` : undefined} />
-                        ))}
+                <div className="almanac-body">
+                  <div className="almanac-lead">
+                    <div className="almanac-kpi-row">
+                      <div className="almanac-kpi is-primary">
+                        <span>Total contributions</span>
+                        <strong>
+                          <AnimatedNumber value={1196} duration={1.15} inView />
+                        </strong>
                       </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="almanac-side">
-                  <div>
-                    <div className="almanac-side-head">
-                      <span>Languages by bytes</span>
-                      <span className="mono" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                        4 shown
-                      </span>
+                      <div className="almanac-kpi">
+                        <span>Active days</span>
+                        <strong>
+                          <AnimatedNumber value={184} duration={0.95} inView />
+                        </strong>
+                      </div>
+                      <div className="almanac-kpi">
+                        <span>Longest streak</span>
+                        <strong>
+                          <AnimatedNumber value={19} suffix=" days" duration={0.85} inView />
+                        </strong>
+                      </div>
                     </div>
-                    <div className="almanac-lang-list">
-                      {SAMPLE_LANGUAGES.map((lang) => (
-                        <div className="almanac-lang-row" key={lang.name}>
-                          <div className="almanac-lang-meta">
-                            <span>{lang.name}</span>
-                            <span>
-                              <AnimatedNumber
-                                value={lang.share}
-                                suffix="%"
-                                duration={0.9}
-                                inView
-                                format={(n) => n.toFixed(1)}
-                              />
-                            </span>
-                          </div>
-                          <div className="bar-track">
-                            <div
-                              className={`bar-fill${lang.top ? ' is-accent' : ''}`}
-                              style={{ width: `${lang.share}%` }}
-                            />
-                          </div>
+
+                    <div className="almanac-heatmap" aria-hidden="true">
+                      {PREVIEW_COLUMNS.map((column, colIdx) => (
+                        <div className="almanac-hm-col" key={colIdx}>
+                          {column.map((level, rowIdx) => (
+                            <i key={rowIdx} className={level ? `l${level}` : undefined} />
+                          ))}
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="almanac-caption">
-                    <span>Illustrative sample data</span>
-                    <span>Peak month: Sep</span>
+                  <div className="almanac-side">
+                    <div>
+                      <div className="almanac-side-head">
+                        <span>Languages by bytes</span>
+                        <span className="mono" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                          4 shown
+                        </span>
+                      </div>
+                      <div className="almanac-lang-list">
+                        {SAMPLE_LANGUAGES.map((lang) => (
+                          <div className="almanac-lang-row" key={lang.name}>
+                            <div className="almanac-lang-meta">
+                              <span>{lang.name}</span>
+                              <span>
+                                <AnimatedNumber
+                                  value={lang.share}
+                                  suffix="%"
+                                  duration={0.9}
+                                  inView
+                                  format={(n) => n.toFixed(1)}
+                                />
+                              </span>
+                            </div>
+                            <div className="bar-track">
+                              <div
+                                className={`bar-fill${lang.top ? ' is-accent' : ''}`}
+                                style={{ width: `${lang.share}%` }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="almanac-caption">
+                      <span>Illustrative sample data</span>
+                      <span>Peak month: Sep</span>
+                    </div>
                   </div>
                 </div>
-              </div>
               </div>
             </div>
           </div>
