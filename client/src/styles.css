@@ -663,7 +663,7 @@ img {
   border-bottom: 1px solid var(--line);
 }
 
-.almanac-kpi span {
+.almanac-kpi > span {
   display: block;
   font-size: 12px;
   color: var(--text-muted);
@@ -672,16 +672,16 @@ img {
 
 .almanac-kpi strong {
   display: block;
-  font-size: 28px;
-  font-weight: 500;
-  line-height: 1;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.05;
   letter-spacing: -0.02em;
-  color: var(--text);
+  color: #ffffff;
   font-variant-numeric: tabular-nums;
 }
 
 .almanac-kpi.is-primary strong {
-  color: var(--accent);
+  color: #ffffff;
 }
 
 .almanac-heatmap {
@@ -747,7 +747,7 @@ img {
   font-size: 13px;
 }
 
-.almanac-lang-meta span:last-child {
+.almanac-lang-meta > span:last-child {
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--text-muted);
@@ -998,12 +998,13 @@ img {
 }
 
 .sample-panel-foot strong {
-  font-size: 20px;
-  font-weight: 500;
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
   font-variant-numeric: tabular-nums;
 }
 
-.sample-panel-foot span {
+.sample-panel-foot > div > span {
   font-size: 12px;
   color: var(--text-muted);
 }
@@ -1351,14 +1352,15 @@ img {
   gap: 4px;
 }
 
-.heatmap-summary span {
+.heatmap-summary > div > span {
   font-size: 12px;
   color: var(--text-muted);
 }
 
 .heatmap-summary strong {
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
   font-variant-numeric: tabular-nums;
 }
 
