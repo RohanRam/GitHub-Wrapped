@@ -79,7 +79,11 @@ function Header({ user, onLogout }) {
         style={{ borderRadius: 9999 }}
         className={`topbar-pill${scrolled ? ' is-scrolled' : ''}`}
       >
-        <motion.div layout="position" transition={{ duration: 0.45, ease: EASE }}>
+        <motion.div
+          layout="position"
+          transition={{ duration: 0.45, ease: EASE }}
+          className="topbar-slot"
+        >
           <Link to="/" className="brand" onClick={handleHome}>
             <BrandMark />
             <span>
