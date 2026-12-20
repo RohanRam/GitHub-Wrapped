@@ -33,11 +33,22 @@ function useAuth() {
   return { user, loading, setUser };
 }
 
+const DASH_SECTIONS = [
+  { id: 'dash-stats', label: 'Stats' },
+  { id: 'dash-cards', label: 'Cards' },
+  { id: 'dash-summary', label: 'Summary' },
+];
+
+const easeInOutCalm = (t) =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
 function Header({ user, onLogout }) {
   const { scrollTo } = useSmoothScroll();
   const location = useLocation();
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
+  const [activeDash, setActiveDash] = useState('dash-stats');
+  const isDashboard = location.pathname.startsWith('/dashboard/');
 
   useEffect(() => {
     let isCompact = false;
@@ -55,11 +66,28 @@ function Header({ user, onLogout }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Track active dashboard section while scrolling
+  useEffect(() => {
+    if (!isDashboard) return undefined;
+    const onScroll = () => {
+      const marker = window.scrollY + 220;
+      let current = 'dash-stats';
+      for (const sec of DASH_SECTIONS) {
+        const el = document.getElementById(sec.id);
+        if (el && el.offsetTop <= marker) current = sec.id;
+      }
+      setActiveDash(current);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [isDashboard, location.pathname]);
+
   const handleHome = (e) => {
     if (location.pathname === '/') {
       e.preventDefault();
       window.history.replaceState(null, '', '/');
-      scrollTo(0, { offset: 0, duration: 0.85 });
+      scrollTo(0, { offset: 0, duration: 0.9, easing: easeInOutCalm });
     }
   };
 
@@ -67,10 +95,23 @@ function Header({ user, onLogout }) {
     e.preventDefault();
     if (location.pathname === '/') {
       window.history.replaceState(null, '', hash);
-      scrollTo(hash, { offset: -80 });
+      scrollTo(hash, { offset: -80, duration: 1.05, easing: easeInOutCalm });
     } else {
       navigate(`/${hash}`);
     }
+  };
+
+  const handleDashJump = (e, id) => {
+    e.preventDefault();
+    const el = document.getElementById(id);
+    if (!el) return;
+    setActiveDash(id);
+    scrollTo(el, { offset: -96, duration: 1.2, easing: easeInOutCalm });
+    el.classList.remove('dash-spotlight');
+    // Force restart of subtle highlight fade
+    void el.offsetWidth;
+    el.classList.add('dash-spotlight');
+    window.setTimeout(() => el.classList.remove('dash-spotlight'), 1300);
   };
 
   return (
@@ -88,15 +129,30 @@ function Header({ user, onLogout }) {
         </div>
 
         <nav className="topbar-nav" aria-label="Primary">
-          <Link to="/" onClick={handleHome}>
-            Home
-          </Link>
-          <a href="/#how-it-works" onClick={(e) => handleSectionLink(e, '#how-it-works')}>
-            Process
-          </a>
-          <a href="/#features" onClick={(e) => handleSectionLink(e, '#features')}>
-            Metrics
-          </a>
+          {isDashboard ? (
+            DASH_SECTIONS.map((sec) => (
+              <a
+                key={sec.id}
+                href={`#${sec.id}`}
+                className={activeDash === sec.id ? 'is-active' : undefined}
+                onClick={(e) => handleDashJump(e, sec.id)}
+              >
+                {sec.label}
+              </a>
+            ))
+          ) : (
+            <>
+              <Link to="/" onClick={handleHome}>
+                Home
+              </Link>
+              <a href="/#how-it-works" onClick={(e) => handleSectionLink(e, '#how-it-works')}>
+                Process
+              </a>
+              <a href="/#features" onClick={(e) => handleSectionLink(e, '#features')}>
+                Metrics
+              </a>
+            </>
+          )}
         </nav>
 
         <div className="topbar-actions">

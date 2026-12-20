@@ -83,7 +83,9 @@ export function SmoothScroll({ disabled = false, children }) {
         lenis.scrollTo(target, {
           offset,
           duration: options.duration ?? 1.05,
-          easing: (t) => 1 - Math.pow(1 - t, 3),
+          easing:
+            options.easing ??
+            ((t) => 1 - Math.pow(1 - t, 3)),
         });
         return;
       }

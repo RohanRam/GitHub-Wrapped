@@ -323,7 +323,8 @@ export default function Dashboard({ user, onNotify }) {
             </div>
           </div>
 
-          {/* Row 1: Pure numeric KPIs */}
+          {/* Section 1: Stats — Pure numeric KPIs & heatmap */}
+          <div id="dash-stats" className="dash-anchor">
           <div className="stats-grid">
             <StatCard
               label="Total contributions"
@@ -392,8 +393,10 @@ export default function Dashboard({ user, onNotify }) {
               </div>
             </div>
           </section>
+          </div>
 
-          {/* Row 3: Single dominant chart + narrow ranked language list */}
+          {/* Section 2: Cards — Monthly chart, languages & activity breakdown */}
+          <div id="dash-cards" className="dash-anchor">
           <div className="dash-grid">
             <section className="panel">
               <div className="panel-head">
@@ -539,9 +542,13 @@ export default function Dashboard({ user, onNotify }) {
                 </div>
               </div>
             </section>
+          </div>
+          </div>
 
+          {/* Section 3: Summary — Optional AI review, presentation & visibility */}
+          <div id="dash-summary" className="dash-anchor">
             {data.aiReview && (
-              <section className="panel panel-span">
+              <section className="panel" style={{ marginTop: 16 }}>
                 <div className="panel-head">
                   <div>
                     <h2>Written summary</h2>
@@ -573,7 +580,6 @@ export default function Dashboard({ user, onNotify }) {
                 </div>
               </section>
             )}
-          </div>
 
           <div className="story-callout">
             <div>
@@ -620,6 +626,7 @@ export default function Dashboard({ user, onNotify }) {
                 Delete account data
               </button>
             </div>
+          </div>
           </div>
         </>
       )}

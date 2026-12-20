@@ -318,8 +318,25 @@ img {
   transition: color var(--dur-fast) var(--ease);
 }
 
-.topbar-nav a:hover {
+.topbar-nav a:hover,
+.topbar-nav a.is-active {
   color: #111113;
+}
+
+.topbar-nav a.is-active {
+  position: relative;
+}
+
+.topbar-nav a.is-active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: #111113;
+  transform: translateX(-50%);
 }
 
 .topbar-actions {
@@ -1374,6 +1391,28 @@ img {
   background: var(--surface-raised);
   border: 1px solid var(--line-strong);
   z-index: -1;
+}
+
+.dash-anchor {
+  scroll-margin-top: 96px;
+  border-radius: var(--r-lg);
+  transition: opacity 420ms var(--ease);
+}
+
+.dash-anchor.dash-spotlight {
+  animation: dashSpotlight 1250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes dashSpotlight {
+  0% {
+    box-shadow: 0 0 0 0 rgba(184, 232, 92, 0);
+  }
+  28% {
+    box-shadow: 0 0 0 1px rgba(184, 232, 92, 0.32), 0 0 28px rgba(184, 232, 92, 0.08);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(184, 232, 92, 0);
+  }
 }
 
 .dash-meta {
