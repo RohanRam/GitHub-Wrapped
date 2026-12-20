@@ -653,10 +653,10 @@ img {
 
 .hero-media img {
   width: 100%;
-  height: 108%;
+  height: 100%;
   object-fit: cover;
-  object-position: 68% 40%;
-  opacity: 0.88;
+  object-position: 50% 72%;
+  opacity: 0.95;
   will-change: transform;
 }
 
@@ -665,26 +665,33 @@ img {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, #111113 0%, rgba(17, 17, 19, 0.94) 36%, rgba(17, 17, 19, 0.42) 64%, rgba(17, 17, 19, 0.25) 100%),
-    linear-gradient(180deg, rgba(17, 17, 19, 0.35) 0%, rgba(17, 17, 19, 0) 24%, rgba(17, 17, 19, 0.82) 82%, #111113 100%);
+    linear-gradient(180deg, #111113 0%, rgba(17, 17, 19, 0.28) 26%, rgba(17, 17, 19, 0) 46%, rgba(17, 17, 19, 0.12) 86%, #111113 100%),
+    linear-gradient(90deg, #111113 0%, rgba(17, 17, 19, 0) 10%, rgba(17, 17, 19, 0) 90%, #111113 100%);
 }
 
 .hero-inner {
   position: relative;
   z-index: 1;
-  padding-top: 136px;
+  padding-top: 144px;
   padding-bottom: 0;
   display: flex;
   flex-direction: column;
+  align-items: center;
 }
 
 .hero-copy {
-  max-width: 600px;
+  max-width: 720px;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .hero-meta {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 12px;
   margin-bottom: 24px;
   font-family: var(--font-mono);
@@ -702,24 +709,27 @@ img {
   margin: 0;
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: clamp(52px, 6.2vw, 76px);
+  font-size: clamp(54px, 6.6vw, 80px);
   line-height: 1.02;
   letter-spacing: -0.025em;
   color: var(--text);
+  text-align: center;
 }
 
 .hero-lede {
-  margin: 20px 0 0;
-  max-width: 480px;
+  margin: 20px auto 0;
+  max-width: 520px;
   font-size: 18px;
   line-height: 1.55;
   color: var(--text-secondary);
+  text-align: center;
 }
 
 .hero-actions {
   margin-top: 32px;
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 16px;
 }
@@ -728,6 +738,7 @@ img {
   margin-top: 20px;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   font-size: 13px;
   color: var(--text-muted);
@@ -735,8 +746,9 @@ img {
 
 /* Rising Almanac Preview Sheet */
 .hero-sheet-wrap {
-  margin-top: 72px;
-  padding-bottom: 48px;
+  width: 100%;
+  margin-top: 104px;
+  padding-bottom: 56px;
 }
 
 .almanac-tilt-stage {
@@ -2246,8 +2258,8 @@ img {
   }
 
   .hero-media img {
-    object-position: 78% 20%;
-    opacity: 0.48;
+    object-position: 50% 60%;
+    opacity: 0.55;
   }
 
   .hero-sheet-wrap {

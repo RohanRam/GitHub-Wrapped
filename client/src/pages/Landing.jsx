@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight, ArrowRight, ArrowUpRight, GitCommitHorizontal, Github, Lock, Share2 } from 'lucide-react';
-import heroScene from '../assets/hero-scene.jpg';
+import heroMap from '../assets/hero-map.jpg';
 import { githubLoginUrl } from '../services/api.js';
 import { AnimatedNumber, EASE, useSmoothScroll } from '../components/MotionPrimitives.jsx';
 
@@ -235,7 +235,7 @@ export default function Landing({ user }) {
       {/* Hero — Scene + Rising Almanac Sheet */}
       <section className="hero" ref={heroRef}>
         <div className="hero-media" aria-hidden="true">
-          <img ref={heroImgRef} src={heroScene} alt="" decoding="async" fetchPriority="high" />
+          <img ref={heroImgRef} src={heroMap} alt="" decoding="async" fetchPriority="high" />
         </div>
 
         <div className="wrap hero-inner">
