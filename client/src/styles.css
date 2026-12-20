@@ -213,6 +213,14 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
+  transform-origin: center top;
+  transition: transform 280ms var(--ease), box-shadow 280ms var(--ease);
+  will-change: transform;
+}
+
+.topbar-pill.is-scrolled {
+  transform: translateY(-6px) scale(0.86);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
 }
 
 .brand {

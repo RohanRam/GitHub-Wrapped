@@ -37,6 +37,21 @@ function Header({ user, onLogout }) {
   const { scrollTo } = useSmoothScroll();
   const location = useLocation();
   const navigate = useNavigate();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    let isCompact = false;
+    const onScroll = () => {
+      const next = window.scrollY > 56;
+      if (next !== isCompact) {
+        isCompact = next;
+        setScrolled(next);
+      }
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const handleHome = (e) => {
     if (location.pathname === '/') {
@@ -50,7 +65,7 @@ function Header({ user, onLogout }) {
     e.preventDefault();
     if (location.pathname === '/') {
       window.history.replaceState(null, '', hash);
-      scrollTo(hash, { offset: -88 });
+      scrollTo(hash, { offset: -80 });
     } else {
       navigate(`/${hash}`);
     }
@@ -58,7 +73,7 @@ function Header({ user, onLogout }) {
 
   return (
     <header className="topbar">
-      <div className="topbar-pill">
+      <div className={`topbar-pill${scrolled ? ' is-scrolled' : ''}`}>
         <Link to="/" className="brand" onClick={handleHome}>
           <BrandMark />
           <span>
@@ -97,7 +112,7 @@ function Header({ user, onLogout }) {
             </>
           ) : (
             <a className="pill-cta" href={githubLoginUrl}>
-              Login
+              Connect
             </a>
           )}
         </div>
