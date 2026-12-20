@@ -73,15 +73,27 @@ function Header({ user, onLogout }) {
 
   return (
     <header className="topbar">
-      <div className={`topbar-pill${scrolled ? ' is-scrolled' : ''}`}>
-        <Link to="/" className="brand" onClick={handleHome}>
-          <BrandMark />
-          <span>
-            github<span className="brand-muted">wrapped</span>
-          </span>
-        </Link>
+      <motion.div
+        layout
+        transition={{ duration: 0.45, ease: EASE }}
+        style={{ borderRadius: 9999 }}
+        className={`topbar-pill${scrolled ? ' is-scrolled' : ''}`}
+      >
+        <motion.div layout="position" transition={{ duration: 0.45, ease: EASE }}>
+          <Link to="/" className="brand" onClick={handleHome}>
+            <BrandMark />
+            <span>
+              github<span className="brand-muted">wrapped</span>
+            </span>
+          </Link>
+        </motion.div>
 
-        <nav className="topbar-nav" aria-label="Primary">
+        <motion.nav
+          layout="position"
+          transition={{ duration: 0.45, ease: EASE }}
+          className="topbar-nav"
+          aria-label="Primary"
+        >
           <Link to="/" onClick={handleHome}>
             Home
           </Link>
@@ -91,9 +103,13 @@ function Header({ user, onLogout }) {
           <a href="/#features" onClick={(e) => handleSectionLink(e, '#features')}>
             Metrics
           </a>
-        </nav>
+        </motion.nav>
 
-        <div className="topbar-actions">
+        <motion.div
+          layout="position"
+          transition={{ duration: 0.45, ease: EASE }}
+          className="topbar-actions"
+        >
           {user ? (
             <>
               <Link className="user-chip" to={`/dashboard/${CURRENT_YEAR}`}>
@@ -115,8 +131,8 @@ function Header({ user, onLogout }) {
               Connect
             </a>
           )}
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     </header>
   );
 }
