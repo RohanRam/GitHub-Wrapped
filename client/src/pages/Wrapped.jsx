@@ -221,6 +221,33 @@ export default function Wrapped({ user, onNotify }) {
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [error, setError] = useState('');
+  const [downloading, setDownloading] = useState(false);
+  const [posterPreview, setPosterPreview] = useState(null);
+
+  useEffect(() => {
+    return () => {
+      if (posterPreview?.url) URL.revokeObjectURL(posterPreview.url);
+    };
+  }, [posterPreview]);
+
+  const handleDownloadPoster = async () => {
+    if (downloading || !recap?.analytics) return;
+    setDownloading(true);
+    try {
+      const result = await downloadRecapCard(user.username, year, recap.analytics);
+      if (result?.status === 'shared') {
+        onNotify?.('Poster ready to save or share');
+      } else if (result?.status === 'downloaded') {
+        onNotify?.('Poster downloaded');
+      } else if (result?.status === 'preview') {
+        setPosterPreview(result);
+      }
+    } catch {
+      onNotify?.('Could not export poster');
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   useEffect(() => {
     setIndex(0);
@@ -627,13 +654,11 @@ export default function Wrapped({ user, onNotify }) {
                 type="button"
                 whileTap={{ scale: 0.96 }}
                 className="btn btn-accent btn-sm"
-                onClick={() => {
-                  downloadRecapCard(user.username, year, recap.analytics);
-                  onNotify?.('Poster downloaded');
-                }}
+                disabled={downloading}
+                onClick={handleDownloadPoster}
               >
                 <Download size={15} strokeWidth={1.5} />
-                Download PNG poster
+                {downloading ? 'Preparing…' : 'Download PNG poster'}
               </motion.button>
               <Link className="btn btn-secondary btn-sm" to={`/dashboard/${year}`}>
                 Done
@@ -642,6 +667,41 @@ export default function Wrapped({ user, onNotify }) {
           )}
         </div>
       </footer>
+
+      <AnimatePresence>
+        {posterPreview && (
+          <motion.div
+            className="poster-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Save your poster"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setPosterPreview(null)}
+          >
+            <motion.div
+              className="poster-modal-card"
+              initial={{ opacity: 0, scale: 0.95, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.24, ease: EASE }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <p>Press and hold the poster, then tap <strong>Save to Photos</strong>.</p>
+              <img src={posterPreview.url} alt={`WrapGit ${year} poster for @${user.username}`} />
+              <div className="poster-modal-actions">
+                <a className="btn btn-accent btn-sm" href={posterPreview.url} target="_blank" rel="noreferrer">
+                  Open full image
+                </a>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={() => setPosterPreview(null)}>
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

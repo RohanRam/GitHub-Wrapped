@@ -45,14 +45,29 @@ function drawWrapGitMark(ctx, x, y, size) {
   ctx.restore();
 }
 
-export function downloadRecapCard(username, year, analytics) {
+function canvasToBlob(canvas) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error('Could not generate poster image.'));
+    }, 'image/png');
+  });
+}
+
+function isIOSDevice() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+export async function downloadRecapCard(username, year, analytics) {
   const W = 1080;
   const H = 1350;
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) return { status: 'error' };
 
   // 1. Rich obsidian + emerald + violet editorial poster backdrop
   const baseGrad = ctx.createLinearGradient(0, 0, W, H);
@@ -352,8 +367,44 @@ export function downloadRecapCard(username, year, analytics) {
   ctx.fillText('BUILT WITH GITHUB DATA', W - 96, 1252);
   ctx.textAlign = 'left';
 
+  const filename = `wrapgit-${username}-${year}.png`;
+  const blob = await canvasToBlob(canvas);
+  const file = typeof File !== 'undefined' ? new File([blob], filename, { type: 'image/png' }) : null;
+
+  // On iOS / touch devices, use the native Share Sheet so users can tap "Save Image" into Photos
+  if (
+    isIOSDevice() &&
+    file &&
+    typeof navigator.share === 'function' &&
+    typeof navigator.canShare === 'function' &&
+    navigator.canShare({ files: [file] })
+  ) {
+    try {
+      await navigator.share({
+        files: [file],
+        title: `WrapGit ${year} — @${username}`,
+      });
+      return { status: 'shared' };
+    } catch (error) {
+      if (error?.name === 'AbortError') return { status: 'cancelled' };
+      // Fall through to preview modal on non-abort share failures on iOS
+    }
+  }
+
+  const objectUrl = URL.createObjectURL(blob);
+
+  // If still on iOS (e.g. embedded webview without file-share support), show image for long-press Save
+  if (isIOSDevice()) {
+    return { status: 'preview', url: objectUrl, filename };
+  }
+
   const link = document.createElement('a');
-  link.download = `wrapgit-${username}-${year}.png`;
-  link.href = canvas.toDataURL('image/png');
+  link.href = objectUrl;
+  link.download = filename;
+  link.rel = 'noopener';
+  document.body.appendChild(link);
   link.click();
+  document.body.removeChild(link);
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 4000);
+  return { status: 'downloaded' };
 }
