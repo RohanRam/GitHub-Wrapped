@@ -2903,6 +2903,20 @@ img {
   gap: 10px;
 }
 
+/* Server wake-up states */
+.is-waking {
+  pointer-events: none;
+  opacity: 0.72;
+  cursor: wait;
+}
+
+.wake-timer {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 /* ==========================================================================
    Public Recap Page
    ========================================================================== */

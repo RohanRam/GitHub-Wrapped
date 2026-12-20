@@ -7,6 +7,7 @@ import { ArrowDownRight, ArrowRight, ArrowUpRight, GitCommitHorizontal, Github, 
 import heroMap from '../assets/hero-map.jpg';
 import { githubLoginUrl } from '../services/api.js';
 import { AnimatedNumber, EASE, useSmoothScroll } from '../components/MotionPrimitives.jsx';
+import { useServerWake } from '../components/ServerWake.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -60,6 +61,7 @@ export default function Landing({ user }) {
   const sampleGlareRef = useRef(null);
   const prefersReduced = useReducedMotion();
   const { scrollTo } = useSmoothScroll();
+  const { waking, elapsed, connectToGitHub } = useServerWake();
   const location = useLocation();
 
   // Smoothly scroll when arriving on Landing with a hash (e.g. from /dashboard -> /#features)
@@ -281,9 +283,18 @@ export default function Landing({ user }) {
                   <ArrowRight size={16} strokeWidth={1.5} />
                 </Link>
               ) : (
-                <a className="btn btn-accent" href={githubLoginUrl}>
+                <a
+                  className={`btn btn-accent${waking ? ' is-waking' : ''}`}
+                  href={githubLoginUrl}
+                  onClick={connectToGitHub}
+                  aria-busy={waking || undefined}
+                >
                   <Github size={16} strokeWidth={1.5} />
-                  Connect GitHub
+                  {waking
+                    ? elapsed >= 2
+                      ? `Waking server… ${elapsed}s`
+                      : 'Waking server…'
+                    : 'Connect GitHub'}
                 </a>
               )}
               <a
@@ -506,8 +517,16 @@ export default function Landing({ user }) {
               </li>
             </ul>
 
-            <a className="inline-link" href={githubLoginUrl}>
-              Generate your {CURRENT_YEAR} recap
+            <a
+              className={`inline-link${waking ? ' is-waking' : ''}`}
+              href={githubLoginUrl}
+              onClick={connectToGitHub}
+            >
+              {waking
+                ? elapsed >= 2
+                  ? `Waking server… ${elapsed}s`
+                  : 'Waking server…'
+                : `Generate your ${CURRENT_YEAR} recap`}
               <ArrowUpRight size={15} strokeWidth={1.5} />
             </a>
           </div>
@@ -586,9 +605,18 @@ export default function Landing({ user }) {
                 <ArrowRight size={16} strokeWidth={1.5} />
               </Link>
             ) : (
-              <a className="btn btn-primary" href={githubLoginUrl}>
+              <a
+                className={`btn btn-primary${waking ? ' is-waking' : ''}`}
+                href={githubLoginUrl}
+                onClick={connectToGitHub}
+                aria-busy={waking || undefined}
+              >
                 <Github size={16} strokeWidth={1.5} />
-                Connect GitHub
+                {waking
+                  ? elapsed >= 2
+                    ? `Waking server… ${elapsed}s`
+                    : 'Waking server…'
+                  : 'Connect GitHub'}
               </a>
             )}
             <span className="privacy-line">

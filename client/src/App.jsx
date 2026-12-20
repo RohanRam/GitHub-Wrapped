@@ -11,6 +11,7 @@ import {
   SmoothScroll,
   useSmoothScroll,
 } from './components/MotionPrimitives.jsx';
+import { ProgressiveLoader, ServerWakeProvider, useServerWake } from './components/ServerWake.jsx';
 import Landing from './pages/Landing.jsx';
 
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
@@ -45,6 +46,7 @@ const easeInOutCalm = (t) =>
 
 function Header({ user, onLogout }) {
   const { scrollTo } = useSmoothScroll();
+  const { waking, elapsed, connectToGitHub } = useServerWake();
   const location = useLocation();
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
@@ -174,8 +176,13 @@ function Header({ user, onLogout }) {
               </button>
             </>
           ) : (
-            <a className="pill-cta" href={githubLoginUrl}>
-              Connect
+            <a
+              className={`pill-cta${waking ? ' is-waking' : ''}`}
+              href={githubLoginUrl}
+              onClick={connectToGitHub}
+              aria-busy={waking || undefined}
+            >
+              {waking ? (elapsed >= 2 ? `Waking… ${elapsed}s` : 'Waking…') : 'Connect'}
             </a>
           )}
         </div>
@@ -215,15 +222,25 @@ function Footer() {
 }
 
 function LoginPrompt() {
+  const { waking, elapsed, connectToGitHub } = useServerWake();
   return (
     <main className="state-view wrap">
-      <CommitMatrixLottie loop={false} />
-      <h2>Connect your GitHub account</h2>
-      <p>Sign in with read-only access to generate or view your annual recap.</p>
-      <a className="btn btn-accent" href={githubLoginUrl}>
+      <CommitMatrixLottie loop={waking} />
+      <h2>{waking ? 'Waking up the server' : 'Connect your GitHub account'}</h2>
+      <p>
+        {waking
+          ? 'The API sleeps after inactivity. You will be redirected to GitHub automatically once it is ready.'
+          : 'Sign in with read-only access to generate or view your annual recap.'}
+      </p>
+      <a
+        className={`btn btn-accent${waking ? ' is-waking' : ''}`}
+        href={githubLoginUrl}
+        onClick={connectToGitHub}
+        aria-busy={waking || undefined}
+      >
         <Github size={16} strokeWidth={1.5} />
-        Connect GitHub
-        <ArrowRight size={16} strokeWidth={1.5} />
+        {waking ? (elapsed >= 2 ? `Starting server… ${elapsed}s` : 'Starting server…') : 'Connect GitHub'}
+        {!waking && <ArrowRight size={16} strokeWidth={1.5} />}
       </a>
     </main>
   );
@@ -283,73 +300,71 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <SmoothScroll disabled={isStory}>
-        <RouteScrollReset />
-        <div className="app-shell">
-          {!isStory && <ScrollProgressRail />}
-          {!isStory && <Header user={auth.user} onLogout={logout} />}
+      <ServerWakeProvider onNotify={notify}>
+        <SmoothScroll disabled={isStory}>
+          <RouteScrollReset />
+          <div className="app-shell">
+            {!isStory && <ScrollProgressRail />}
+            {!isStory && <Header user={auth.user} onLogout={logout} />}
 
-          <Suspense
-            fallback={
-              <main className="state-view wrap">
-                <CommitMatrixLottie large />
-              </main>
-            }
-          >
-            <Routes>
-              <Route path="/" element={<Landing user={auth.user} />} />
-              <Route
-                path="/dashboard/:year"
-                element={
-                  auth.loading ? (
-                    <main className="state-view wrap">
-                      <CommitMatrixLottie large />
-                    </main>
-                  ) : auth.user ? (
-                    <Dashboard user={auth.user} onNotify={notify} />
-                  ) : (
-                    <LoginPrompt />
-                  )
-                }
-              />
-              <Route
-                path="/wrapped/:year"
-                element={
-                  auth.loading ? (
-                    <main className="state-view wrap">
-                      <CommitMatrixLottie large />
-                    </main>
-                  ) : auth.user ? (
-                    <Wrapped user={auth.user} onNotify={notify} />
-                  ) : (
-                    <LoginPrompt />
-                  )
-                }
-              />
-              <Route path="/u/:username/:year" element={<PublicRecap />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
+            <Suspense
+              fallback={
+                <main className="state-view wrap">
+                  <CommitMatrixLottie large />
+                </main>
+              }
+            >
+              <Routes>
+                <Route path="/" element={<Landing user={auth.user} />} />
+                <Route
+                  path="/dashboard/:year"
+                  element={
+                    auth.loading ? (
+                      <ProgressiveLoader title="Checking session" description="Loading your dashboard." />
+                    ) : auth.user ? (
+                      <Dashboard user={auth.user} onNotify={notify} />
+                    ) : (
+                      <LoginPrompt />
+                    )
+                  }
+                />
+                <Route
+                  path="/wrapped/:year"
+                  element={
+                    auth.loading ? (
+                      <ProgressiveLoader title="Checking session" description="Loading your story deck." />
+                    ) : auth.user ? (
+                      <Wrapped user={auth.user} onNotify={notify} />
+                    ) : (
+                      <LoginPrompt />
+                    )
+                  }
+                />
+                <Route path="/u/:username/:year" element={<PublicRecap />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
 
-          {!isStory && <Footer />}
+            {!isStory && <Footer />}
 
-          <AnimatePresence>
-            {toast && (
-              <motion.div
-                className="toast"
-                role="status"
-                aria-live="polite"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 8 }}
-                transition={{ duration: 0.2, ease: EASE }}
-              >
-                {toast}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </SmoothScroll>
+            <AnimatePresence>
+              {toast && (
+                <motion.div
+                  className="toast"
+                  role="status"
+                  aria-live="polite"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 8 }}
+                  transition={{ duration: 0.2, ease: EASE }}
+                >
+                  {toast}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </SmoothScroll>
+      </ServerWakeProvider>
     </MotionConfig>
   );
 }

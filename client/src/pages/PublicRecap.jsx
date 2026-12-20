@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ExternalLink } from 'lucide-react';
 import { api } from '../services/api.js';
-import { AnimatedNumber, CommitMatrixLottie, EASE } from '../components/MotionPrimitives.jsx';
+import { AnimatedNumber, EASE } from '../components/MotionPrimitives.jsx';
+import { ProgressiveLoader } from '../components/ServerWake.jsx';
 
 export default function PublicRecap() {
   const { username, year } = useParams();
@@ -33,10 +34,11 @@ export default function PublicRecap() {
 
   if (!data) {
     return (
-      <main className="state-view wrap">
-        <CommitMatrixLottie large />
-        <h2>Loading recap</h2>
-        <p>Fetching published summary for @{username}.</p>
+      <main className="wrap">
+        <ProgressiveLoader
+          title="Loading recap"
+          description={`Fetching published summary for @${username}.`}
+        />
       </main>
     );
   }

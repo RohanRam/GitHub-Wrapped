@@ -6,6 +6,23 @@ async function request(path, options = {}) {
   return body;
 }
 export const api = {
+  health: async (timeoutMs = 8000) => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(`${API}/health`, {
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+      if (!response.ok) return false;
+      const body = await response.json().catch(() => ({}));
+      return Boolean(body?.ok);
+    } catch {
+      return false;
+    } finally {
+      window.clearTimeout(timer);
+    }
+  },
   me: () => request('/api/me'),
   logout: () => request('/auth/logout', { method: 'POST' }),
   generate: (year) => request(`/api/recaps/${year}/generate`, { method: 'POST' }),

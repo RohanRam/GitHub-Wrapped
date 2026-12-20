@@ -27,6 +27,7 @@ import {
 } from 'recharts';
 import { api } from '../services/api.js';
 import { AnimatedNumber, CommitMatrixLottie, EASE } from '../components/MotionPrimitives.jsx';
+import { ProgressiveLoader } from '../components/ServerWake.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -439,15 +440,21 @@ export default function Dashboard({ user, onNotify }) {
       )}
 
       {(loading || busy) && (
-        <div className="state-view">
-          <CommitMatrixLottie large />
-          <h2>{busy ? `Compiling ${year}` : `Loading ${year}`}</h2>
-          <p>
-            {busy
+        <ProgressiveLoader
+          key={busy ? 'gen' : 'load'}
+          title={busy ? `Compiling ${year}` : `Loading ${year}`}
+          description={
+            busy
               ? 'Reading your contribution calendar, accessible public repositories, and pull request counts.'
-              : 'Checking for an existing saved recap.'}
-          </p>
-        </div>
+              : 'Checking for an existing saved recap.'
+          }
+          slowTitle={busy ? `Still compiling ${year}` : undefined}
+          slowDescription={
+            busy
+              ? 'Fetching language bytes and search totals from GitHub can take several seconds for larger accounts.'
+              : undefined
+          }
+        />
       )}
 
       {!loading && !busy && !recap && (
