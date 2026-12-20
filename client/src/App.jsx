@@ -9,6 +9,7 @@ import {
   EASE,
   ScrollProgressRail,
   SmoothScroll,
+  useSmoothScroll,
 } from './components/MotionPrimitives.jsx';
 import Landing from './pages/Landing.jsx';
 import Dashboard from './pages/Dashboard.jsx';
@@ -33,10 +34,24 @@ function useAuth() {
 }
 
 function Header({ user, onLogout }) {
+  const { scrollTo } = useSmoothScroll();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleSectionLink = (e, hash) => {
+    e.preventDefault();
+    if (location.pathname === '/') {
+      window.history.replaceState(null, '', hash);
+      scrollTo(hash);
+    } else {
+      navigate(`/${hash}`);
+    }
+  };
+
   return (
     <header className="topbar">
       <div className="wrap topbar-inner">
-        <Link to="/" className="brand">
+        <Link to="/" className="brand" onClick={() => location.pathname === '/' && scrollTo(0, { offset: 0, duration: 0.85 })}>
           <BrandMark />
           <span>
             github<span className="brand-muted">wrapped</span>
@@ -45,8 +60,12 @@ function Header({ user, onLogout }) {
         </Link>
 
         <nav className="topbar-nav" aria-label="Primary">
-          <a href="/#how-it-works">Process</a>
-          <a href="/#features">Metrics</a>
+          <a href="/#how-it-works" onClick={(e) => handleSectionLink(e, '#how-it-works')}>
+            Process
+          </a>
+          <a href="/#features" onClick={(e) => handleSectionLink(e, '#features')}>
+            Metrics
+          </a>
         </nav>
 
         <div className="topbar-actions">

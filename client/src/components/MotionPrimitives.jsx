@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef } from 'react';
 import { animate, useInView, useMotionValue, useReducedMotion } from 'framer-motion';
 import Lenis from 'lenis';
 import gsap from 'gsap';
@@ -10,17 +10,30 @@ gsap.registerPlugin(ScrollTrigger);
 
 export const EASE = [0.22, 1, 0.36, 1];
 
+const SmoothScrollContext = createContext({
+  scrollTo: () => {},
+});
+
+export function useSmoothScroll() {
+  return useContext(SmoothScrollContext);
+}
+
 export function SmoothScroll({ disabled = false, children }) {
   const prefersReduced = useReducedMotion();
+  const lenisRef = useRef(null);
 
   useEffect(() => {
-    if (disabled || prefersReduced) return undefined;
+    if (disabled || prefersReduced) {
+      lenisRef.current = null;
+      return undefined;
+    }
 
     const lenis = new Lenis({
       lerp: 0.14,
       smoothWheel: true,
       wheelMultiplier: 1,
     });
+    lenisRef.current = lenis;
 
     lenis.on('scroll', ScrollTrigger.update);
 
@@ -33,10 +46,38 @@ export function SmoothScroll({ disabled = false, children }) {
     return () => {
       gsap.ticker.remove(raf);
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, [disabled, prefersReduced]);
 
-  return children;
+  const scrollTo = useCallback(
+    (target, options = {}) => {
+      const offset = options.offset ?? -64;
+      const lenis = lenisRef.current;
+
+      if (lenis && !prefersReduced) {
+        lenis.scrollTo(target, {
+          offset,
+          duration: options.duration ?? 1.05,
+          easing: (t) => 1 - Math.pow(1 - t, 3),
+        });
+        return;
+      }
+
+      const el = typeof target === 'string' ? document.querySelector(target) : target;
+      if (el) {
+        const top = el.getBoundingClientRect().top + window.scrollY + offset;
+        window.scrollTo({ top, behavior: prefersReduced ? 'auto' : 'smooth' });
+      }
+    },
+    [prefersReduced]
+  );
+
+  return (
+    <SmoothScrollContext.Provider value={{ scrollTo }}>
+      {children}
+    </SmoothScrollContext.Provider>
+  );
 }
 
 export function ScrollProgressRail() {

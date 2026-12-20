@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight, ArrowRight, ArrowUpRight, GitCommitHorizontal, Github, Lock, Share2 } from 'lucide-react';
 import heroScene from '../assets/hero-scene.jpg';
 import { githubLoginUrl } from '../services/api.js';
-import { AnimatedNumber, EASE } from '../components/MotionPrimitives.jsx';
+import { AnimatedNumber, EASE, useSmoothScroll } from '../components/MotionPrimitives.jsx';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -56,6 +56,17 @@ export default function Landing({ user }) {
   const sheetRef = useRef(null);
   const glareRef = useRef(null);
   const prefersReduced = useReducedMotion();
+  const { scrollTo } = useSmoothScroll();
+  const location = useLocation();
+
+  // Smoothly scroll when arriving on Landing with a hash (e.g. from /dashboard -> /#features)
+  useEffect(() => {
+    if (!location.hash) return undefined;
+    const t = window.setTimeout(() => {
+      scrollTo(location.hash);
+    }, 120);
+    return () => window.clearTimeout(t);
+  }, [location.hash, scrollTo]);
 
   useEffect(() => {
     if (prefersReduced || !rootRef.current) return undefined;
@@ -263,7 +274,15 @@ export default function Landing({ user }) {
                   Connect GitHub
                 </a>
               )}
-              <a className="inline-link" href="#how-it-works">
+              <a
+                className="inline-link"
+                href="#how-it-works"
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.history.replaceState(null, '', '#how-it-works');
+                  scrollTo('#how-it-works');
+                }}
+              >
                 How it works
                 <ArrowDownRight size={15} strokeWidth={1.5} />
               </a>
