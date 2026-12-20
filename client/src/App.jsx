@@ -141,12 +141,13 @@ function Footer() {
             Built by{' '}
             <a href="https://www.rohanram.in" target="_blank" rel="noreferrer">
               RohanRam
+              <ArrowUpRight size={13} strokeWidth={1.5} />
             </a>
           </span>
         </div>
         <div className="footer-links">
           <span>Private by default</span>
-          <a href="https://github.com" target="_blank" rel="noreferrer">
+          <a href="https://github.com/RohanRam/GitHub-Wrapped" target="_blank" rel="noreferrer">
             GitHub
             <ArrowUpRight size={13} strokeWidth={1.5} />
           </a>
