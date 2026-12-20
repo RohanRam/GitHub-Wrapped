@@ -22,6 +22,10 @@ Turn your GitHub contribution calendar, public repositories, languages, and pull
 
 ---
 
+<div align="center">
+  <img src="docs/images/wrapgit-preview.jpg" alt="WrapGit preview" width="100%" />
+</div>
+
 ## Features
 
 - **Landing experience** — Centered hero over a minimalist dotted world-map backdrop, floating pill navbar that compacts smoothly on scroll, Lenis smooth scrolling, animated count-up figures, a diagonal heatmap wave preview, and GPU-composited 3D cursor-tracking parallax cards.
