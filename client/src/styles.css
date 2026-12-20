@@ -193,9 +193,7 @@ img {
   z-index: 30;
   height: var(--header-h);
   border-bottom: 1px solid var(--line);
-  background: rgba(17, 17, 19, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(17, 17, 19, 0.96);
 }
 
 .topbar-inner {
@@ -620,7 +618,7 @@ img {
   border-radius: var(--r-xl) var(--r-xl) 0 0;
   background: var(--surface);
   overflow: hidden;
-  box-shadow: 0 -24px 80px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.28);
 }
 
 .almanac-topbar {
@@ -689,6 +687,11 @@ img {
 .almanac-heatmap {
   display: grid;
   grid-template-columns: repeat(26, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.almanac-hm-col {
+  display: grid;
   grid-template-rows: repeat(7, 1fr);
   gap: 4px;
 }
@@ -698,15 +701,11 @@ img {
   aspect-ratio: 1;
   border-radius: 2px;
   background: var(--heat-0);
-  transform-origin: center;
-  transition: transform var(--dur-fast) var(--ease), filter var(--dur-fast) var(--ease);
+  transition: opacity var(--dur-fast) var(--ease);
 }
 
 .almanac-heatmap i:hover {
-  transform: scale(1.22);
-  filter: brightness(1.18);
-  z-index: 1;
-  position: relative;
+  opacity: 0.72;
 }
 
 .almanac-heatmap i.l1 { background: var(--heat-1); }
@@ -2096,6 +2095,10 @@ img {
 
   .almanac-heatmap {
     grid-template-columns: repeat(13, minmax(0, 1fr));
+  }
+
+  .almanac-hm-col:nth-child(n + 14) {
+    display: none;
   }
 
   .landing-section,

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { animate, useInView, useMotionValue, useReducedMotion } from 'framer-motion';
 import Lenis from 'lenis';
 import gsap from 'gsap';
@@ -17,9 +17,9 @@ export function SmoothScroll({ disabled = false, children }) {
     if (disabled || prefersReduced) return undefined;
 
     const lenis = new Lenis({
-      lerp: 0.09,
+      lerp: 0.14,
       smoothWheel: true,
-      wheelMultiplier: 0.95,
+      wheelMultiplier: 1,
     });
 
     lenis.on('scroll', ScrollTrigger.update);
@@ -53,7 +53,7 @@ export function ScrollProgressRail() {
           trigger: document.documentElement,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.2,
+          scrub: true,
         },
       });
     });
@@ -70,47 +70,53 @@ export function ScrollProgressRail() {
 export function AnimatedNumber({
   value,
   suffix = '',
-  duration = 0.95,
+  duration = 0.9,
   inView = false,
   format = (n) => Math.round(n).toLocaleString(),
 }) {
   const prefersReduced = useReducedMotion();
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.4 });
+  const formatRef = useRef(format);
+  formatRef.current = format;
+
+  const isInView = useInView(ref, { once: true, amount: 0.2 });
   const numeric = typeof value === 'number' && Number.isFinite(value) ? value : null;
   const motionVal = useMotionValue(0);
-  const [display, setDisplay] = useState(() =>
-    numeric === null ? '—' : format(prefersReduced ? numeric : 0)
-  );
 
   const shouldRun = numeric !== null && (!inView || isInView);
 
   useEffect(() => {
-    if (numeric === null) {
-      setDisplay('—');
-      return undefined;
-    }
+    const el = ref.current;
+    if (!el || numeric === null) return undefined;
+
     if (prefersReduced) {
-      setDisplay(format(numeric));
+      el.textContent = `${formatRef.current(numeric)}${suffix}`;
       return undefined;
     }
     if (!shouldRun) {
-      setDisplay(format(0));
+      el.textContent = `${formatRef.current(0)}${suffix}`;
       return undefined;
     }
+
     motionVal.set(0);
+    // Write directly to the DOM node to avoid 60fps React re-renders.
     const controls = animate(motionVal, numeric, {
       duration,
       ease: EASE,
-      onUpdate: (latest) => setDisplay(format(latest)),
+      onUpdate: (latest) => {
+        if (ref.current) {
+          ref.current.textContent = `${formatRef.current(latest)}${suffix}`;
+        }
+      },
     });
     return () => controls.stop();
-  }, [numeric, prefersReduced, shouldRun, duration]);
+  }, [numeric, suffix, prefersReduced, shouldRun, duration, motionVal]);
 
   if (numeric === null) return <span>—</span>;
+  const initial = prefersReduced || !inView ? format(prefersReduced ? numeric : 0) : format(0);
   return (
     <span ref={ref} className="tabular">
-      {display}
+      {initial}
       {suffix}
     </span>
   );

@@ -12,17 +12,17 @@ gsap.registerPlugin(ScrollTrigger);
 
 const CURRENT_YEAR = new Date().getFullYear();
 
-// Illustrative 26×7 grid (values 0–4) for the almanac sheet preview
-const PREVIEW_GRID = Array.from({ length: 26 * 7 }, (_, i) => {
-  const col = Math.floor(i / 7);
-  const row = i % 7;
-  const seed = (col * 13 + row * 7 + (col % 4) * 5) % 19;
-  if (seed < 7) return 0;
-  if (seed < 12) return 1;
-  if (seed < 15) return 2;
-  if (seed < 18) return 3;
-  return 4;
-});
+// Illustrative 26×7 grid grouped by column (values 0–4) for fast GPU-composited wave animation
+const PREVIEW_COLUMNS = Array.from({ length: 26 }, (_, col) =>
+  Array.from({ length: 7 }, (__, row) => {
+    const seed = (col * 13 + row * 7 + (col % 4) * 5) % 19;
+    if (seed < 7) return 0;
+    if (seed < 12) return 1;
+    if (seed < 15) return 2;
+    if (seed < 18) return 3;
+    return 4;
+  })
+);
 
 const SAMPLE_LANGUAGES = [
   { name: 'TypeScript', share: 48.2, bytes: '1.4 MB', top: true },
@@ -58,16 +58,17 @@ export default function Landing({ user }) {
     if (prefersReduced || !rootRef.current) return undefined;
 
     const ctx = gsap.context(() => {
-      // Calm vertical drift on hero background image (never layout-shifting)
+      // Direct 1:1 scroll-linked drift (scrub: true avoids double-smoothing with Lenis)
       if (heroImgRef.current) {
         gsap.to(heroImgRef.current, {
-          yPercent: 6,
+          yPercent: 5,
           ease: 'none',
+          force3D: true,
           scrollTrigger: {
             trigger: '.hero',
             start: 'top top',
             end: 'bottom top',
-            scrub: 0.4,
+            scrub: true,
           },
         });
       }
@@ -75,13 +76,14 @@ export default function Landing({ user }) {
       // Scroll-linked subtle horizontal slide on index ribbon
       if (ribbonRef.current) {
         gsap.to(ribbonRef.current, {
-          xPercent: -12,
+          xPercent: -10,
           ease: 'none',
+          force3D: true,
           scrollTrigger: {
             trigger: '.index-ribbon',
             start: 'top bottom',
             end: 'bottom top',
-            scrub: 0.5,
+            scrub: true,
           },
         });
       }
@@ -89,38 +91,34 @@ export default function Landing({ user }) {
       // Reveal sections cleanly with one consistent curve
       gsap.utils.toArray('[data-reveal]').forEach((el) => {
         gsap.from(el, {
-          y: 16,
+          y: 14,
           opacity: 0,
-          duration: 0.55,
+          duration: 0.45,
           ease: 'power3.out',
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: el,
-            start: 'top 86%',
+            start: 'top 90%',
             once: true,
           },
         });
       });
 
-      // Heatmap diagonal wave sweep across the 26x7 preview grid
+      // Column-grouped wave sweep: 26 GPU layers instead of 182 competing DOM tweens
       gsap.fromTo(
-        '.almanac-heatmap i',
-        { opacity: 0, scale: 0.35 },
+        '.almanac-hm-col',
+        { opacity: 0, y: 8 },
         {
           opacity: 1,
-          scale: 1,
-          duration: 0.42,
+          y: 0,
+          duration: 0.4,
           ease: 'power2.out',
-          stagger: {
-            amount: 0.85,
-            from: 'start',
-            grid: [7, 26],
-            axis: 'x',
-          },
+          stagger: 0.025,
+          force3D: true,
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: '.almanac-sheet',
-            start: 'top 88%',
+            start: 'top 90%',
             once: true,
           },
         }
@@ -167,7 +165,7 @@ export default function Landing({ user }) {
       {/* Hero — Scene + Rising Almanac Sheet */}
       <section className="hero">
         <div className="hero-media" aria-hidden="true">
-          <img ref={heroImgRef} src={heroScene} alt="" />
+          <img ref={heroImgRef} src={heroScene} alt="" decoding="async" fetchPriority="high" />
         </div>
 
         <div className="wrap hero-inner">
@@ -256,8 +254,12 @@ export default function Landing({ user }) {
                   </div>
 
                   <div className="almanac-heatmap" aria-hidden="true">
-                    {PREVIEW_GRID.map((level, idx) => (
-                      <i key={idx} className={level ? `l${level}` : undefined} />
+                    {PREVIEW_COLUMNS.map((column, colIdx) => (
+                      <div className="almanac-hm-col" key={colIdx}>
+                        {column.map((level, rowIdx) => (
+                          <i key={rowIdx} className={level ? `l${level}` : undefined} />
+                        ))}
+                      </div>
                     ))}
                   </div>
                 </div>
