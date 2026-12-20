@@ -175,7 +175,7 @@ function StoryCallout({ year }) {
           <p>Six full-screen slides with keyboard navigation and a downloadable 1080×1350 card.</p>
         </div>
         <motion.div whileTap={{ scale: 0.97 }}>
-          <Link className="btn btn-primary" to={`/wrapped/${year}`}>
+          <Link className="btn btn-accent" to={`/wrapped/${year}`}>
             Open story deck
             <ArrowRight size={16} strokeWidth={1.5} />
           </Link>
