@@ -30,7 +30,8 @@ import { AnimatedNumber, CommitMatrixLottie, EASE } from '../components/MotionPr
 
 gsap.registerPlugin(ScrollTrigger);
 
-const AVAILABLE_YEARS = [2026, 2025, 2024];
+const CURRENT_YEAR = new Date().getFullYear();
+const AVAILABLE_YEARS = [CURRENT_YEAR, CURRENT_YEAR - 1, CURRENT_YEAR - 2];
 
 function formatBytes(bytes) {
   if (!bytes) return '0 B';

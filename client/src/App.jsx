@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Github, LogOut } from 'lucide-react';
@@ -12,9 +12,10 @@ import {
   useSmoothScroll,
 } from './components/MotionPrimitives.jsx';
 import Landing from './pages/Landing.jsx';
-import Dashboard from './pages/Dashboard.jsx';
-import Wrapped from './pages/Wrapped.jsx';
-import PublicRecap from './pages/PublicRecap.jsx';
+
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+const Wrapped = lazy(() => import('./pages/Wrapped.jsx'));
+const PublicRecap = lazy(() => import('./pages/PublicRecap.jsx'));
 
 const CURRENT_YEAR = new Date().getFullYear();
 
@@ -288,39 +289,47 @@ export default function App() {
           {!isStory && <ScrollProgressRail />}
           {!isStory && <Header user={auth.user} onLogout={logout} />}
 
-          <Routes>
-            <Route path="/" element={<Landing user={auth.user} />} />
-            <Route
-              path="/dashboard/:year"
-              element={
-                auth.loading ? (
-                  <main className="state-view wrap">
-                    <CommitMatrixLottie large />
-                  </main>
-                ) : auth.user ? (
-                  <Dashboard user={auth.user} onNotify={notify} />
-                ) : (
-                  <LoginPrompt />
-                )
-              }
-            />
-            <Route
-              path="/wrapped/:year"
-              element={
-                auth.loading ? (
-                  <main className="state-view wrap">
-                    <CommitMatrixLottie large />
-                  </main>
-                ) : auth.user ? (
-                  <Wrapped user={auth.user} onNotify={notify} />
-                ) : (
-                  <LoginPrompt />
-                )
-              }
-            />
-            <Route path="/u/:username/:year" element={<PublicRecap />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <Suspense
+            fallback={
+              <main className="state-view wrap">
+                <CommitMatrixLottie large />
+              </main>
+            }
+          >
+            <Routes>
+              <Route path="/" element={<Landing user={auth.user} />} />
+              <Route
+                path="/dashboard/:year"
+                element={
+                  auth.loading ? (
+                    <main className="state-view wrap">
+                      <CommitMatrixLottie large />
+                    </main>
+                  ) : auth.user ? (
+                    <Dashboard user={auth.user} onNotify={notify} />
+                  ) : (
+                    <LoginPrompt />
+                  )
+                }
+              />
+              <Route
+                path="/wrapped/:year"
+                element={
+                  auth.loading ? (
+                    <main className="state-view wrap">
+                      <CommitMatrixLottie large />
+                    </main>
+                  ) : auth.user ? (
+                    <Wrapped user={auth.user} onNotify={notify} />
+                  ) : (
+                    <LoginPrompt />
+                  )
+                }
+              />
+              <Route path="/u/:username/:year" element={<PublicRecap />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
 
           {!isStory && <Footer />}
 

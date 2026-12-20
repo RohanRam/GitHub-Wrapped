@@ -38,7 +38,7 @@ router.get('/github/callback', async (req, res, next) => {
     await new Promise((resolve, reject) => req.session.regenerate(error => error ? reject(error) : resolve()));
     req.session.userId = user.id;
     await new Promise((resolve, reject) => req.session.save(error => error ? reject(error) : resolve()));
-    res.redirect(`${env.CLIENT_URL}/dashboard/2026`);
+    res.redirect(`${env.CLIENT_URL}/dashboard/${new Date().getUTCFullYear()}`);
   } catch (error) { next(error); }
 });
 

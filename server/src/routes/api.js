@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import rateLimit from 'express-rate-limit';
 import { env } from '../config/env.js';
 import { User, Recap } from '../models.js';
 import { decrypt } from '../lib/crypto.js';
@@ -19,10 +20,35 @@ async function requireUser(req, res, next) {
 }
 function safeUser(user) { return { username: user.username, name: user.name, avatarUrl: user.avatarUrl, profileUrl: user.profileUrl }; }
 function safeRecap(recap) { return { year: recap.year, analytics: recap.analytics, isPublic: recap.isPublic, isCompleteYear: recap.isCompleteYear, generatedAt: recap.generatedAt }; }
+function publicAnalytics(analytics) {
+  return {
+    personality: analytics?.personality ?? null,
+    period: analytics?.period ?? null,
+    overview: {
+      totalContributions: analytics?.overview?.totalContributions ?? 0,
+      activeDays: analytics?.overview?.activeDays ?? 0,
+      longestStreak: analytics?.overview?.longestStreak ?? 0,
+      averagePerActiveDay: analytics?.overview?.averagePerActiveDay ?? 0,
+    },
+    languages: Array.isArray(analytics?.languages)
+      ? analytics.languages.slice(0, 6).map(({ name, percentage }) => ({ name, percentage }))
+      : [],
+    repositories: { created: analytics?.repositories?.created ?? null },
+    highlights: { mostActiveMonth: analytics?.highlights?.mostActiveMonth ?? null },
+  };
+}
+const generateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 8,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: (req) => String(req.user._id),
+  message: { error: 'You have refreshed your recap several times. Please wait a few minutes and try again.' }
+});
 
 router.get('/me', requireUser, (req, res) => res.json({ user: safeUser(req.user) }));
 
-router.post('/recaps/:year/generate', requireUser, async (req, res, next) => {
+router.post('/recaps/:year/generate', requireUser, generateLimiter, async (req, res, next) => {
   try {
     const parsed = yearSchema.safeParse(req.params.year);
     if (!parsed.success) return res.status(400).json({ error: 'Choose a valid year between 2008 and the current year.' });
@@ -72,8 +98,8 @@ router.get('/public/:username/:year', async (req, res, next) => {
     if (!recap) return res.status(404).json({ error: 'This recap is private or does not exist.' });
     const owner = await User.findById(recap.userId).select('username name avatarUrl profileUrl').lean();
     if (!owner) return res.status(404).json({ error: 'This recap is unavailable.' });
-    // Only aggregate recap analytics and explicitly public profile fields are exposed.
-    res.json({ year: recap.year, analytics: recap.analytics, user: safeUser(owner), generatedAt: recap.generatedAt });
+    // Only explicitly allow-listed aggregate metrics and safe profile fields are exposed publicly.
+    res.json({ year: recap.year, analytics: publicAnalytics(recap.analytics), user: safeUser(owner), generatedAt: recap.generatedAt });
   } catch (error) { next(error); }
 });
 
