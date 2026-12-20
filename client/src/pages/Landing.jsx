@@ -288,10 +288,10 @@ export default function Landing({ user }) {
               </a>
             </div>
 
-            <div className="hero-footnote">
+            {/* <div className="hero-footnote">
               <Lock size={14} strokeWidth={1.5} />
               <span>Read-only identity scope. Private by default until you publish.</span>
-            </div>
+            </div> */}
           </motion.div>
 
           {/* Product moment with cursor-tracking 3D tilt */}
