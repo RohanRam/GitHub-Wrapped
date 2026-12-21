@@ -42,10 +42,17 @@ router.get('/github/callback', async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+const clearCookieOptions = {
+  httpOnly: true,
+  secure: env.NODE_ENV === 'production',
+  sameSite: 'lax',
+  path: '/',
+};
+
 router.post('/logout', (req, res, next) => {
   req.session.destroy(error => {
     if (error) return next(error);
-    res.clearCookie('gw.sid');
+    res.clearCookie('gw.sid', clearCookieOptions);
     res.json({ ok: true });
   });
 });

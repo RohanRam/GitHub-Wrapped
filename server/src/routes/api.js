@@ -119,7 +119,12 @@ router.delete('/account', requireUser, async (req, res, next) => {
     await User.deleteOne({ _id: req.user._id });
     req.session.destroy(error => {
       if (error) return next(error);
-      res.clearCookie('gw.sid');
+      res.clearCookie('gw.sid', {
+        httpOnly: true,
+        secure: env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+      });
       res.json({ ok: true });
     });
   } catch (error) { next(error); }

@@ -293,9 +293,11 @@ export default function App() {
   const logout = async () => {
     try {
       await api.logout();
-    } finally {
       auth.setUser(null);
+      notify('Signed out');
       navigate('/');
+    } catch (error) {
+      notify(error.message || 'Could not sign out. Please try again.');
     }
   };
 
