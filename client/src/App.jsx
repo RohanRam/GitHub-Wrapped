@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { Analytics } from '@vercel/analytics/react';
 import { ArrowRight, ArrowUpRight, Github, LogOut } from 'lucide-react';
 import { api, githubLoginUrl } from './services/api.js';
 import {
@@ -365,6 +366,7 @@ export default function App() {
           </div>
         </SmoothScroll>
       </ServerWakeProvider>
+      <Analytics />
     </MotionConfig>
   );
 }
